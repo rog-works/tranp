@@ -5,7 +5,7 @@ from tranp.app.test.helper import data_provider
 
 
 class TestString(TestCase):
-	@data_provider([
+	@data_provider(lambda: [
 		('hoge_fuga_piyo', 'HogeFugaPiyo'),
 		('_hoge_fuga_piyo', 'HogeFugaPiyo'),
 		('__hoge_fuga_piyo', 'HogeFugaPiyo'),
@@ -14,7 +14,7 @@ class TestString(TestCase):
 	def test_camelize(self, org: str, expected: str) -> None:
 		self.assertEqual(camelize(org), expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('HogeFugaPiyo', 'hoge_fuga_piyo'),
 		('_HogeFugaPiyo', 'hoge_fuga_piyo'),
 		('hoge_fuga_piyo', 'hoge_fuga_piyo'),
@@ -23,7 +23,7 @@ class TestString(TestCase):
 	def test_snakelize(self, org: str, expected: str) -> None:
 		self.assertEqual(snakelize(org), expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('"hoge"', '"', True),
 		('""', '"', True),
 		("''", "'", True),

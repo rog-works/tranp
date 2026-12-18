@@ -7,7 +7,7 @@ from tranp.data.syntax.py_rules import py_rules
 
 
 class TestASTTree(TestCase):
-	@data_provider([
+	@data_provider(lambda: [
 		('self.data.models', [
 			(0, 'name', 'self'),
 			(1, 'var', [0]),

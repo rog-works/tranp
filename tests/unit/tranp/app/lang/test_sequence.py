@@ -17,7 +17,7 @@ class Each(NamedTuple):
 
 
 class TestSequence(TestCase):
-	@data_provider([
+	@data_provider(lambda: [
 		([1, 2], 1, 0),
 		([1, 2], 2, 1),
 		([1, 2], 3, -1),
@@ -25,7 +25,7 @@ class TestSequence(TestCase):
 	def test_index_of(self, arr: list[int], search: int, expected: int) -> None:
 		self.assertEqual(index_of(arr, search), expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		([1, 2, 2, 1, 3], 1, 3),
 		([1, 2, 2, 1, 3], 2, 2),
 		([1, 2, 2, 1, 3], 3, 4),
@@ -34,7 +34,7 @@ class TestSequence(TestCase):
 	def test_last_index_of(self, arr: list[int], search: int, expected: int) -> None:
 		self.assertEqual(last_index_of(arr, search), expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		([1, 2], None, {'0': 1, '1': 2}),
 		([[1], 2], None, {'0.0': 1, '1': 2}),
 		([[1], [2]], None, {'0.0': 1, '1.0': 2}),
@@ -49,7 +49,7 @@ class TestSequence(TestCase):
 	def test_expand(self, entries: list | dict, iter_key: str | None, expected: dict[str, int]) -> None:
 		self.assertEqual(expand(entries, iter_key=iter_key), expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		([1, 2], '0', 3, None, [3, 2]),
 		([[1], 2], '0.0', 4, None, [[4], 2]),
 		([[1], 2], '1', 5, None, [[1], 5]),
@@ -64,7 +64,7 @@ class TestSequence(TestCase):
 		update(entries, path, value, iter_key=iter_key)
 		self.assertEqual(entries, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		([1, 2], ('0', 3)),
 		([[1, 2], 3], ('0.1', 4)),
 		([1, [2, 3]], ('1.0', 5)),

@@ -88,7 +88,7 @@ class Fixture:
 
 
 class TestNodeResolver(TestCase):
-	@data_provider([
+	@data_provider(lambda: [
 		('root', True),
 		('tree_a', True),
 		('token_a', True),

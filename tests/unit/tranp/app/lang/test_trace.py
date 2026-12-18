@@ -10,7 +10,7 @@ def func() -> None:
 
 
 class TestTrace(TestCase):
-	@data_provider([
+	@data_provider(lambda: [
 		(func, {'test_trace.py': 1, 'total': 1}),
 	])
 	def test_usage(self, func: Callable[[], None], expected: dict[str, int]) -> None:

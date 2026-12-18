@@ -11,7 +11,7 @@ class TestNode(TestCase):
 	fixture_module_path = Fixture.fixture_module_path(__file__)
 	fixture = Fixture.make(__file__)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('...', 'file_input', '<Entrypoint: @0 __main__ (1, 1)..(2, 1)>'),
 		('class A: ...', 'file_input.class_def', '<Class: @1 __main__#A (1, 1)..(2, 1)>'),
 		('def func() -> None: ...', 'file_input.function_def', '<Function: @1 __main__#func (1, 1)..(2, 1)>'),
@@ -20,7 +20,7 @@ class TestNode(TestCase):
 		node = self.fixture.custom_nodes_by(source, full_path)
 		self.assertEqual(str(node), expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('...', 'file_input', '<Entrypoint: __main__ file_input>'),
 		('class A: ...', 'file_input.class_def', '<Class: __main__ file_input.class_def>'),
 		('def func() -> None: ...', 'file_input.function_def', '<Function: __main__ file_input.function_def>'),
@@ -29,7 +29,7 @@ class TestNode(TestCase):
 		node = self.fixture.custom_nodes_by(source, full_path)
 		self.assertEqual(node.__repr__(), expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('...', 'file_input', 'file_input', True),
 		('class A: ...', 'file_input.class_def', 'file_input.class_def', True),
 		('class A: ...', 'file_input', 'file_input.class_def', False),
@@ -39,7 +39,7 @@ class TestNode(TestCase):
 		node_b = self.fixture.custom_nodes_by(source, full_path_b)
 		self.assertEqual(node_a == node_b, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('...', 'file_input', '__main__'),
 		('class A: ...', 'file_input.class_def', '__main__'),
 		('def func() -> None: ...', 'file_input.function_def', '__main__'),
@@ -48,7 +48,7 @@ class TestNode(TestCase):
 		node = self.fixture.custom_nodes_by(source, full_path)
 		self.assertEqual(node.module_path, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('...', 'file_input', 'file_input'),
 		('class A: ...', 'file_input.class_def', 'file_input.class_def'),
 		('def func() -> None: ...', 'file_input.function_def', 'file_input.function_def'),
@@ -57,7 +57,7 @@ class TestNode(TestCase):
 		node = self.fixture.custom_nodes_by(source, full_path)
 		self.assertEqual(node.full_path, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('...', 'file_input', 'file_input'),
 		('class A: ...', 'file_input.class_def', 'class_def'),
 		('class A: ...', 'file_input.class_def.class_def_raw.block', 'block'),
@@ -72,7 +72,7 @@ class TestNode(TestCase):
 		node = self.fixture.custom_nodes_by(source, full_path)
 		self.assertEqual(node.tag, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('...', 'file_input', 'entrypoint'),
 		('class A: ...', 'file_input.class_def', 'class'),
 		('class A: ...', 'file_input.class_def.class_def_raw.block', 'block'),
@@ -87,7 +87,7 @@ class TestNode(TestCase):
 		node = self.fixture.custom_nodes_by(source, full_path)
 		self.assertEqual(node.classification, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		# General
 		('...', 'file_input', defs.Entrypoint, '__main__', '__main__'),
 		# Statement compound - Block
@@ -226,7 +226,7 @@ class TestNode(TestCase):
 		self.assertEqual(node.domain_name, expected_name)
 		self.assertEqual(node.fullyname, expected_fully)
 
-	@data_provider([
+	@data_provider(lambda: [
 		# General
 		('...', 'file_input', defs.Entrypoint, '__main__', '__main__'),
 		# Statement compound - Block
@@ -337,7 +337,7 @@ class TestNode(TestCase):
 		self.assertEqual(node.scope, expected_scope)
 		self.assertEqual(node.namespace, expected_namespace)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('...', 'file_input', ''),
 		('class A: ...', 'file_input.class_def.class_def_raw.name', 'A'),
 		('class A: ...', 'file_input.class_def.class_def_raw.block', ''),
@@ -350,7 +350,7 @@ class TestNode(TestCase):
 		node = self.fixture.custom_nodes_by(source, full_path)
 		self.assertEqual(node.tokens, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('class A: ...', 'file_input.class_def', 'entrypoint'),
 		('class A: ...', 'file_input.class_def.class_def_raw.block', 'class'),
 		('class E(Enum): ...', 'file_input.class_def', 'entrypoint'),
@@ -362,7 +362,7 @@ class TestNode(TestCase):
 		node = self.fixture.custom_nodes_by(source, full_path)
 		self.assertEqual(node.parent.classification, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('...', 'file_input', True),
 		('class A: ...', 'file_input.class_def', True),
 		('class A: ...', 'file_input.class_def.class_def_raw.block', True),
@@ -375,7 +375,7 @@ class TestNode(TestCase):
 		node = self.fixture.custom_nodes_by(source, full_path)
 		self.assertEqual(node.can_expand, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('file_input.class_def', [
 			'file_input.class_def.class_def_raw.name',
 			'file_input.class_def.__empty__',
@@ -465,7 +465,7 @@ class TestNode(TestCase):
 		self.assertEqual(node.tokens, '1')
 		self.assertEqual(proxy.tokens, '10')
 
-	@data_provider([
+	@data_provider(lambda: [
 		("""
 class A:
 	def __init__(self, n: int) -> None:

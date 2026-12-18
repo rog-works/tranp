@@ -6,7 +6,7 @@ from tranp.app.view.helper.decorator import DecoratorHelper, DecoratorQuery
 
 
 class TestDecoratorParser(TestCase):
-	@data_provider([
+	@data_provider(lambda: [
 		('abc()', {'path': 'abc', 'args': {}, 'join_args': ''}),
 		('Embed.alias("a", prefix=true)', {'path': 'Embed.alias', 'args': {'0': '"a"', 'prefix': 'true'}, 'join_args': '"a", prefix=true'}),
 		('Embed.struct', {'path': 'Embed.struct', 'args': {}, 'join_args': ''}),
@@ -25,7 +25,7 @@ class TestDecoratorParser(TestCase):
 				self.assertEqual(instance.arg_at(index), expected_value)
 				self.assertEqual(instance.arg_by(expected_key), expected_value)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('abc()', ['abc'], True),
 		('abc()', ['a', 'b', 'c'], False),
 		('Embed.alias("a", prefix=true)', ['Embed.alias'], True),
@@ -35,7 +35,7 @@ class TestDecoratorParser(TestCase):
 		actual = DecoratorHelper(decorator).any(*paths)
 		self.assertEqual(actual, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('abc()', r'^abc', True),
 		('abc()', r'^abc\(\)$', True),
 	])
@@ -43,7 +43,7 @@ class TestDecoratorParser(TestCase):
 		actual = DecoratorHelper(decorator).match(pattern)
 		self.assertEqual(actual, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('abc("abc")', '"abc"', True),
 		('abc("abc")', 'abc', True),
 		('abc("abc")', '"a"', False),
@@ -52,7 +52,7 @@ class TestDecoratorParser(TestCase):
 		actual = DecoratorHelper(decorator).any_args(subject)
 		self.assertEqual(actual, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('abc()', r'^$', True),
 		('abc("a")', r'^"a"$', True),
 		('abc("a")', r'^a$', False),
@@ -63,7 +63,7 @@ class TestDecoratorParser(TestCase):
 
 
 class TestDecoratorQuery(TestCase):
-	@data_provider([
+	@data_provider(lambda: [
 		(['a()', 'ab()', 'abc()'], ['abc'], {}),
 	])
 	def test_schema(self, decorators: list[str], paths: list[str], args: dict[str, str]) -> None:
@@ -72,35 +72,35 @@ class TestDecoratorQuery(TestCase):
 		for i in range(len(decorators)):
 			self.assertEqual(instance[i].decorator, decorators[i])
 
-	@data_provider([
+	@data_provider(lambda: [
 		(['a()', 'ab()', 'abc()'], ['abc'], ['abc()']),
 	])
 	def test_any(self, decorators: list[str], paths: list[str], expected: list[str]) -> None:
 		actual = [helper.decorator for helper in DecoratorQuery.parse(decorators).any(*paths)]
 		self.assertEqual(actual, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		(['a()', 'ab()', 'abc()'], 'abc', ['abc()']),
 	])
 	def test_match(self, decorators: list[str], pattern: str, expected: bool) -> None:
 		actual = [helper.decorator for helper in DecoratorQuery.parse(decorators).match(pattern)]
 		self.assertEqual(actual, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		(['a("abc")', 'ab("a")', 'abc("a")'], '"a"', ['ab("a")', 'abc("a")']),
 	])
 	def test_any_args(self, decorators: list[str], subject: str, expected: list[str]) -> None:
 		actual = [helper.decorator for helper in DecoratorQuery.parse(decorators).any_args(subject)]
 		self.assertEqual(actual, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		(['a("abc")', 'ab("a")', 'abc("a")'], r'^"a"$', ['ab("a")', 'abc("a")']),
 	])
 	def test_match_args(self, decorators: list[str], pattern: str, expected: list[str]) -> None:
 		actual = [helper.decorator for helper in DecoratorQuery.parse(decorators).match_args(pattern)]
 		self.assertEqual(actual, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		(['a()', 'ab()', 'abc()'], ['abc'], True),
 	])
 	def test_contains(self, decorators: list[str], paths: list[str], expected: bool) -> None:

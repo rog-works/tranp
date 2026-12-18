@@ -6,7 +6,7 @@ from tranp.app.test.helper import data_provider
 
 
 class TestPattern(TestCase):
-	@data_provider([
+	@data_provider(lambda: [
 		('"a"', (Roles.Terminal, Comps.Equals)),
 		('/a/', (Roles.Terminal, Comps.Regexp)),
 		('a', (Roles.Symbol, Comps.NoComp)),
@@ -17,7 +17,7 @@ class TestPattern(TestCase):
 
 
 class TestRules(TestCase):
-	@data_provider([
+	@data_provider(lambda: [
 		(
 			('entry', [
 				('rule', [

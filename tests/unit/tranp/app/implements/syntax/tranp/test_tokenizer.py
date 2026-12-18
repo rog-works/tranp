@@ -6,7 +6,7 @@ from tranp.app.test.helper import data_provider
 
 
 class TestTokenizer(TestCase):
-	@data_provider([
+	@data_provider(lambda: [
 		('a + 1', ['a', '+', '1', '\n']),
 		('a += b', ['a', '+=', 'b', '\n']),
 		('a == b', ['a', '==', 'b', '\n']),
@@ -50,7 +50,7 @@ class TestTokenizer(TestCase):
 		tokens = parser.parse(source)
 		self.assertEqual(expected, [token.string for token in tokens])
 
-	@data_provider([
+	@data_provider(lambda: [
 		('a\nb', 1, {'nest': 0, 'enclosure': 0}, {'nest': 0, 'enclosure': 0}, (2, [(TokenTypes.NewLine, '\n')])),
 		('a\n\tb', 1, {'nest': 0, 'enclosure': 0}, {'nest': 1, 'enclosure': 0}, (2, [(TokenTypes.NewLine, '\n'), (TokenTypes.Indent, SpecialSymbols.Indent.value)])),
 		('\ta\n\n\tb', 1, {'nest': 1, 'enclosure': 0}, {'nest': 1, 'enclosure': 0}, (2, [(TokenTypes.NewLine, '\n')])),
@@ -66,7 +66,7 @@ class TestTokenizer(TestCase):
 		self.assertEqual(expected, actual)
 		self.assertEqual(expected_context, {'nest': context.nest, 'enclosure': context.enclosure})
 
-	@data_provider([
+	@data_provider(lambda: [
 		('a.b', 1, {'nest': 0, 'enclosure': 0}, {'nest': 0, 'enclosure': 0}, (2, [(TokenTypes.Dot, '.')])),
 		('(a)', 0, {'nest': 0, 'enclosure': 0}, {'nest': 0, 'enclosure': 1}, (1, [(TokenTypes.ParenL, '(')])),
 		('(a.b)', 2, {'nest': 0, 'enclosure': 1}, {'nest': 0, 'enclosure': 1}, (3, [(TokenTypes.Dot, '.')])),
@@ -88,7 +88,7 @@ class TestTokenizer(TestCase):
 
 
 class TestLexer(TestCase):
-	@data_provider([
+	@data_provider(lambda: [
 		('abc', ['abc', SpecialSymbols.EOF.value]),
 		('a.b("c").d', ['a', '.', 'b', '(', '"c"', ')', '.', 'd', SpecialSymbols.EOF.value]),
 		('a * 0 - True', ['a', '*', '0', '-', 'True', SpecialSymbols.EOF.value]),
@@ -100,7 +100,7 @@ class TestLexer(TestCase):
 		actual = parser.parse(source)
 		self.assertEqual(expected, [token.string for token in actual])
 
-	@data_provider([
+	@data_provider(lambda: [
 		('a# c\nb# c', [(TokenTypes.Name, 'a'), (TokenTypes.LineBreak, '\n'), (TokenTypes.Name, 'b')]),
 		('# c\na\n# c\nb\n# c', [(TokenTypes.Name, 'a'), (TokenTypes.LineBreak, '\n\n'), (TokenTypes.Name, 'b')]),
 		('a + b', [(TokenTypes.Name, 'a'), (TokenTypes.Plus, '+'), (TokenTypes.Name, 'b')]),
@@ -113,7 +113,7 @@ class TestLexer(TestCase):
 		actual = parser.post_filter(tokens)
 		self.assertEqual(expected, actual)
 
-	@data_provider([
+	@data_provider(lambda: [
 		(' abc', 0, TokenDomains.WhiteSpace),
 		('a\tbc', 1, TokenDomains.WhiteSpace),
 		('a\tb\n', 3, TokenDomains.WhiteSpace),
@@ -142,7 +142,7 @@ class TestLexer(TestCase):
 		actual = parser.analyze_domain(source, begin)
 		self.assertEqual(expected, actual)
 
-	@data_provider([
+	@data_provider(lambda: [
 		(' abc', 0, (1, (TokenTypes.WhiteSpace, ' '))),
 		('abc ', 3, (4, (TokenTypes.WhiteSpace, ' '))),
 		('ab c', 2, (3, (TokenTypes.WhiteSpace, ' '))),
@@ -157,7 +157,7 @@ class TestLexer(TestCase):
 		actual = parser.parse_white_spece(source, begin)
 		self.assertEqual(expected, actual)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('a # bc', 2, (6, (TokenTypes.Comment, '# bc'))),
 		('a # bc\n', 2, (6, (TokenTypes.Comment, '# bc'))),
 	])
@@ -166,7 +166,7 @@ class TestLexer(TestCase):
 		actual = parser.parse_comment(source, begin)
 		self.assertEqual(expected, actual)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('"abc"', 0, (5, (TokenTypes.String, '"abc"'))),
 		("'abc'", 0, (5, (TokenTypes.String, "'abc'"))),
 		('"""abc"""', 0, (9, (TokenTypes.String, '"""abc"""'))),
@@ -183,7 +183,7 @@ class TestLexer(TestCase):
 		actual = parser.parse_quote(source, begin)
 		self.assertEqual(expected, actual)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('1234', 0, (4, (TokenTypes.Digit, '1234'))),
 		('1234.', 0, (5, (TokenTypes.Decimal, '1234.'))),
 		('1.2', 0, (3, (TokenTypes.Decimal, '1.2'))),
@@ -194,7 +194,7 @@ class TestLexer(TestCase):
 		actual = parser.parse_number(source, begin)
 		self.assertEqual(expected, actual)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('abc', 0, (3, (TokenTypes.Name, 'abc'))),
 		('Abc', 0, (3, (TokenTypes.Name, 'Abc'))),
 		('_Abc', 0, (4, (TokenTypes.Name, '_Abc'))),
@@ -207,7 +207,7 @@ class TestLexer(TestCase):
 		actual = parser.parse_identifier(source, begin)
 		self.assertEqual(expected, actual)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('@a', 0, (1, (TokenTypes.At, '@'))),
 		('a;', 1, (2, (TokenTypes.SemiColon, ';'))),
 		('[:b]', 1, (2, (TokenTypes.Colon, ':'))),
@@ -224,7 +224,7 @@ class TestLexer(TestCase):
 
 
 class TestPyTokenizer(TestCase):
-	@data_provider([
+	@data_provider(lambda: [
 		('abc', ['abc']),
 		('a.b("c").d', ['a', '.', 'b', '(', '"c"', ')', '.', 'd']),
 		('a * 0 - True', ['a', '*', '0', '-', 'True']),

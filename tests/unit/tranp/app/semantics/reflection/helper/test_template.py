@@ -63,7 +63,7 @@ class Helper:
 
 
 class TestTemplateManipulator(TestCase):
-	@data_provider([
+	@data_provider(lambda: [
 		(
 			{
 				'klass': 'Self',
@@ -109,7 +109,7 @@ class TestTemplateManipulator(TestCase):
 		actual = Helper.normalize_props(props)
 		self.assertEqual(expected, actual)
 
-	@data_provider([
+	@data_provider(lambda: [
 		(
 			'klass.1',
 			### schema: dict<T_Key, T_Value>

@@ -14,7 +14,7 @@ def hoge() -> None:
 
 
 class TestErrorRender(TestCase):
-	@data_provider([
+	@data_provider(lambda: [
 		(hoge, [
 			r'Stacktrace:',
 			r'  [^:]+:\d+ hoge',
@@ -37,7 +37,7 @@ class TestErrorRender(TestCase):
 			for index, line in enumerate(actual.split('\n')):
 				self.assertRegex(line, expected[index])
 
-	@data_provider([
+	@data_provider(lambda: [
 		(__file__, (2, 5, 2, 13), [
 			r'via Node:',
 			r'.+:3',

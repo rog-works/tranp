@@ -10,7 +10,7 @@ from tranp.app.transpiler.types import Evaluator
 class TestLiteralEvaluator(TestCase):
 	fixture = Fixture.make(__file__)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('1 + 1', 'file_input.sum', 2),
 		('1 - 2', 'file_input.sum', -1),
 		('-1 + 2', 'file_input.sum', 1),
@@ -28,7 +28,7 @@ class TestLiteralEvaluator(TestCase):
 		actual = evaluator.exec(node)
 		self.assertEqual(actual, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('file_input.getattr[3]', 1),
 		('file_input.getattr[4]', 2),
 		('file_input.getattr[5]', 3),

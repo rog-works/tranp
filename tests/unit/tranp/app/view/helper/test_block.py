@@ -5,7 +5,7 @@ from tranp.app.view.helper.block import AltFormatter, BlockParser, Kinds
 
 
 class TestBlockParser(TestCase):
-	@data_provider([
+	@data_provider(lambda: [
 		('{a, {b, c}, e}', '{}', ',', [
 			(0, 14, 0, Kinds.Block),
 			(1, 2, 1, Kinds.Element),
@@ -30,7 +30,7 @@ class TestBlockParser(TestCase):
 		for i, entry in enumerate(entries):
 			self.assertEqual((entry.begin, entry.end, entry.depth, entry.kind), expected[i])
 
-	@data_provider([
+	@data_provider(lambda: [
 		('()', '()', ['()']),
 		('[]', '[]', ['[]']),
 		('{}', '{}', ['{}']),
@@ -45,7 +45,7 @@ class TestBlockParser(TestCase):
 	def test_parse_bracket(self, text: str, brackets: str, expected: list[str]) -> None:
 		self.assertEqual(BlockParser.parse_bracket(text, brackets), expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('{}', '{}', ':', []),
 		('{a: b}', '{}', ':', [('a', 'b')]),
 		('{a: {b: c}}', '{}', ':', [('a', '{b: c}'), ('b', 'c')]),
@@ -61,7 +61,7 @@ class TestBlockParser(TestCase):
 	def test_parse_pair(self, text: str, brackets: str, delimiter: str, expected: list[tuple[str]]) -> None:
 		self.assertEqual(BlockParser.parse_pair(text, brackets, delimiter), expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('(a, b)', '()', ',', '{delimiter} ', '{name}{open}{elems}{close}', None, '(a, b)'),
 		('{a: {b: c}}', '{}', ':', '{delimiter}', '{name}{open}{elems}{close}', None, '{a:{b:c}}'),
 		('a<b, c<d>>', '<>', ',', '{delimiter} ', '{name}{open}{elems}{close}', lambda entry: entry.format(block_format='{elems}*') if entry.name == 'c' else None, 'a<b, d*>'),
@@ -71,7 +71,7 @@ class TestBlockParser(TestCase):
 		formatter = BlockParser.parse_to_formatter(text, brackets, delimiter)
 		self.assertEqual(formatter.format(join_format, block_format, alt_formatter), expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('[]', '[]', ('', '')),
 		('a[0].b[1][2]', '[]', ('a[0].b[1]', '2')),
 		('a[0].b[c[1]]', '[]', ('a[0].b', 'c[1]')),
@@ -83,7 +83,7 @@ class TestBlockParser(TestCase):
 		actual = BlockParser.break_last_block(text, delimiter)
 		self.assertEqual(actual, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('', ',', []),
 		('a', ',', ['a']),
 		('1, 2', ',', ['1', '2']),

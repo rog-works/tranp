@@ -31,7 +31,7 @@ class TestReflections(TestCase):
 		# XXX モジュールをロードすることでシンボルテーブルが完成するため、必ず事前に実施
 		self.fixture.shared_module
 
-	@data_provider([
+	@data_provider(lambda: [
 		('Sub.decl_locals.a', list, False),
 		('Sub.decl_locals.closure.b', list, True),
 		('Sub.decl_locals.a', dict, False),
@@ -48,7 +48,7 @@ class TestReflections(TestCase):
 		reflections = self.fixture.get(Reflections)
 		self.assertEqual(reflections.get_object().types.fullyname, _mod('classes', 'object'))
 
-	@data_provider([
+	@data_provider(lambda: [
 		(bool, _mod('classes', bool.__name__)),
 		(int, _mod('classes', int.__name__)),
 		(float, _mod('classes', float.__name__)),
@@ -66,7 +66,7 @@ class TestReflections(TestCase):
 		reflections = self.fixture.get(Reflections)
 		self.assertEqual(reflections.from_standard(standard_type).types.fullyname, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		 # XXX DeclClassParamはClassRefより間接的に参照され、on_class_refによってtype<Class>にラップされる
 		 # XXX DeclClassParamをラップせずとも害がなく、ラップするとかえって複雑さが増してしまうためこのままとしておく
 		('Sub.Inner.class_func.cls', 'Inner'),
@@ -76,7 +76,7 @@ class TestReflections(TestCase):
 		symbol = reflections.from_fullyname(ModuleDSN.full_joined(self.fixture_module_path, local_path))
 		self.assertEqual(symbol.pretty, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('Base', '', _mod('type', 'type'), 'type<Base>'),
 		('Base', 'class_def_raw.name', _mod('type', 'type'), 'type<Base>'),
 
@@ -218,7 +218,7 @@ class TestReflections(TestCase):
 		self.assertEqual(symbol.pretty, attrs_expected)
 
 	# XXX 速度面で課題があるため一旦廃止
-	# @data_provider([
+	# @data_provider(lambda: [
 	# 	# Import
 	# 	('from typing import TypeAlias', 'file_input.import_stmt.import_as_names.import_as_name.name', 'TypeAlias'),
 	# 	# Class

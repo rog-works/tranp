@@ -51,7 +51,7 @@ class TestDefinition(TestCase):
 
 	# General
 
-	@data_provider([
+	@data_provider(lambda: [
 		({
 			'statements': [
 				defs.Import,
@@ -81,7 +81,7 @@ class TestDefinition(TestCase):
 
 	# Statement compound
 
-	@data_provider([
+	@data_provider(lambda: [
 		('if True: ...', 'file_input.if_stmt.if_clause.block', {'statements': [defs.Elipsis]}),
 		('if True: a: int = 0', 'file_input.if_stmt.if_clause.block', {'statements': [defs.AnnoAssign]}),
 		('if True: a = 0', 'file_input.if_stmt.if_clause.block', {'statements': [defs.MoveAssign]}),
@@ -99,7 +99,7 @@ class TestDefinition(TestCase):
 		node = self.fixture.custom_nodes_by(source, full_path).as_a(defs.Block)
 		self.assertEqual([type(statement) for statement in node.statements], expected['statements'])
 
-	@data_provider([
+	@data_provider(lambda: [
 		('if True:\n\t...\nelif False: ...', 'file_input.if_stmt.elif_clauses.elif_clause', {'condition': defs.Falsy, 'statements': [defs.Elipsis]}),
 	])
 	def test_else_if(self, source: str, full_path: str, expected: dict[str, Any]) -> None:
@@ -107,7 +107,7 @@ class TestDefinition(TestCase):
 		self.assertEqual(type(node.condition), expected['condition'])
 		self.assertEqual([type(statement) for statement in node.statements], expected['statements'])
 
-	@data_provider([
+	@data_provider(lambda: [
 		('if True: ...', 'file_input.if_stmt', {'condition': defs.Truthy, 'statements': [defs.Elipsis], 'else_ifs': 0, 'else_statements': []}),
 		('if True:\n\t...\nelif False:\n\t...\nelif False: ...', 'file_input.if_stmt', {'condition': defs.Truthy, 'statements': [defs.Elipsis], 'else_ifs': 2, 'else_statements': []}),
 		('if True:\n\t...\nelif False:\n\t...\nelse: ...', 'file_input.if_stmt', {'condition': defs.Truthy, 'statements': [defs.Elipsis], 'else_ifs': 1, 'else_statements': [defs.Elipsis]}),
@@ -120,7 +120,7 @@ class TestDefinition(TestCase):
 		if isinstance(node.else_clause, defs.Else):
 			self.assertEqual([type(statement) for statement in node.else_clause.statements], expected['else_statements'])
 
-	@data_provider([
+	@data_provider(lambda: [
 		('while True: ...', 'file_input.while_stmt', {'condition': defs.Truthy, 'statements': [defs.Elipsis]}),
 	])
 	def test_while(self, source: str, full_path: str, expected: dict[str, Any]) -> None:
@@ -128,7 +128,7 @@ class TestDefinition(TestCase):
 		self.assertEqual(type(node.condition), expected['condition'])
 		self.assertEqual([type(statement) for statement in node.statements], expected['statements'])
 
-	@data_provider([
+	@data_provider(lambda: [
 		('for i in range(1): ...', 'file_input.for_stmt', {'symbols': ['i'], 'iterates': defs.FuncCall, 'statements': [defs.Elipsis]}),
 	])
 	def test_for(self, source: str, full_path: str, expected: dict[str, Any]) -> None:
@@ -138,7 +138,7 @@ class TestDefinition(TestCase):
 		self.assertEqual(type(node.iterates), expected['iterates'])
 		self.assertEqual([type(statement) for statement in node.statements], expected['statements'])
 
-	@data_provider([
+	@data_provider(lambda: [
 		('try:\n\t...\nexcept Exception as e: ...', 'file_input.try_stmt.except_clauses.except_clause', {'var_type': 'Exception', 'symbol': 'e', 'statements': [defs.Elipsis]}),
 	])
 	def test_catch(self, source: str, full_path: str, expected: dict[str, Any]) -> None:
@@ -149,7 +149,7 @@ class TestDefinition(TestCase):
 		self.assertEqual(defs.DeclLocalVar, type(node.symbol))
 		self.assertEqual([type(statement) for statement in node.statements], expected['statements'])
 
-	@data_provider([
+	@data_provider(lambda: [
 		('try:\n\t...\nexcept Exception as e: ...', 'file_input.try_stmt', {'statements': [defs.Elipsis], 'catches': 1}),
 		('try:\n\t...\nexcept ValueError as e:\n\t...\nexcept TypeError as e: ...', 'file_input.try_stmt', {'statements': [defs.Elipsis], 'catches': 2}),
 	])
@@ -158,7 +158,7 @@ class TestDefinition(TestCase):
 		self.assertEqual([type(statement) for statement in node.statements], expected['statements'])
 		self.assertEqual(len(node.catches), expected['catches'])
 
-	@data_provider([
+	@data_provider(lambda: [
 		('with open(a) as f: ...', 'file_input.with_stmt', {'statements': [defs.Elipsis], 'entries': 1}),
 		('with open(a) as f, transaction() as t: ...', 'file_input.with_stmt', {'statements': [defs.Elipsis], 'entries': 2}),
 	])
@@ -167,7 +167,7 @@ class TestDefinition(TestCase):
 		self.assertEqual([type(statement) for statement in node.statements], expected['statements'])
 		self.assertEqual(len(node.entries), expected['entries'])
 
-	@data_provider([
+	@data_provider(lambda: [
 		# FIXME Tupleのケースを追加
 		('[a for a in {}]', 'file_input.list_comp', {
 			'projection': defs.Var,
@@ -202,7 +202,7 @@ class TestDefinition(TestCase):
 
 		self.assertEqual(type(node.condition), expected['condition'])
 
-	@data_provider([
+	@data_provider(lambda: [
 		('{key: value for key, value in {}.items()}', 'file_input.dict_comp', {
 			'projection': defs.Pair,
 			'fors': [{'symbols': ['key', 'value'], 'iterates': defs.FuncCall}],
@@ -238,7 +238,7 @@ class TestDefinition(TestCase):
 
 		self.assertEqual(type(node.condition), expected['condition'])
 
-	@data_provider([
+	@data_provider(lambda: [
 		(_ast('Base.__init__'), {
 			'type': defs.Constructor,
 			'symbol': '__init__',
@@ -511,7 +511,7 @@ class TestDefinition(TestCase):
 		if isinstance(node, defs.Method):
 			self.assertEqual(node.is_property, expected['is_property'])
 
-	@data_provider([
+	@data_provider(lambda: [
 		(_ast('Base'), {
 			'symbol': 'Base',
 			'decorators': [],
@@ -597,7 +597,7 @@ class TestDefinition(TestCase):
 		self.assertEqual([var.tokens for var in node.this_vars], expected['this_vars'])
 		self.assertEqual(node.actual_symbol, expected['actual_symbol'])
 
-	@data_provider([
+	@data_provider(lambda: [
 		('class A(Generic[T]): ...', 'file_input.class_def', {'depended_types': [defs.VarOfType]}),
 		('class A(Generic[T1, T2]): ...', 'file_input.class_def', {'depended_types': [defs.VarOfType, defs.VarOfType]}),
 	])
@@ -605,7 +605,7 @@ class TestDefinition(TestCase):
 		node = self.fixture.custom_nodes_by(source, full_path).as_a(defs.Class)
 		self.assertEqual([type(in_type) for in_type in node.depended_types], expected['depended_types'])
 
-	@data_provider([
+	@data_provider(lambda: [
 		(_ast('Values'), {
 			'symbol': 'Values',
 			'vars': [
@@ -626,7 +626,7 @@ class TestDefinition(TestCase):
 			self.assertEqual(defs.MoveAssign, type(var.declare))
 			self.assertEqual(defs.Integer, type(var.declare.as_a(defs.MoveAssign).value))
 
-	@data_provider([
+	@data_provider(lambda: [
 		('A: TypeAlias = int', 'file_input.class_assign', {'symbol': 'A', 'actual_type': defs.VarOfType}),
 		('A: TypeAlias = Literal[0]', 'file_input.class_assign', {'symbol': 'A', 'actual_type': defs.LiteralType}),
 		('A: TypeAlias = B.C', 'file_input.class_assign', {'symbol': 'A', 'actual_type': defs.RelayOfType}),
@@ -643,7 +643,7 @@ class TestDefinition(TestCase):
 		self.assertEqual(node.symbol.tokens, expected['symbol'])
 		self.assertEqual(type(node.actual_type), expected['actual_type'])
 
-	@data_provider([
+	@data_provider(lambda: [
 		('T = TypeVar("T")', 'file_input.template_assign', {'symbol': 'T', 'definition_type': 'TypeVar', 'bound': defs.Empty, 'covariant': defs.Empty}),
 		('T = TypeVar("T", bound=X)', 'file_input.template_assign', {'symbol': 'T', 'definition_type': 'TypeVar', 'bound': defs.VarOfType, 'covariant': defs.Empty}),
 		('T = TypeVar("T", bound=X.Y)', 'file_input.template_assign', {'symbol': 'T', 'definition_type': 'TypeVar', 'bound': defs.RelayOfType, 'covariant': defs.Empty}),
@@ -667,7 +667,7 @@ class TestDefinition(TestCase):
 
 	# Statement simple
 
-	@data_provider([
+	@data_provider(lambda: [
 		('a: dict[str, int] = {}', 'file_input.anno_assign', {'receiver': 'a', 'receiver_type': defs.DeclLocalVar, 'var_type': defs.DictType, 'value': defs.Dict, 'annotations': []}),
 		('def __init__(self) -> None: self.a: list[str] = []', 'file_input.function_def.function_def_raw.block.anno_assign', {'receiver': 'self.a', 'receiver_type': defs.DeclThisVar, 'var_type': defs.ListType, 'value': defs.List, 'annotations': []}),
 		('class A: a: ClassVar[str] = ""', 'file_input.class_def.class_def_raw.block.class_var_anno_assign', {'receiver': 'a', 'receiver_type': defs.DeclClassVar, 'var_type': defs.VarOfType, 'value': defs.String, 'annotations': []}),
@@ -684,7 +684,7 @@ class TestDefinition(TestCase):
 		self.assertEqual(type(node.value), expected['value'])
 		self.assertEqual([type(node) for node in node.var_type.annotations], expected['annotations'])
 
-	@data_provider([
+	@data_provider(lambda: [
 		('class A: a: ClassVar = ""', 'file_input.class_def.class_def_raw.block.class_var_assign', {'receivers': ['a'], 'receiver_types': [defs.DeclClassVar], 'value': defs.String, 'var_type': defs.Empty}),
 		('a = {}', 'file_input.assign', {'receivers': ['a'], 'receiver_types': [defs.DeclLocalVar], 'value': defs.Dict, 'var_type': defs.Empty}),
 		('a.b = 1', 'file_input.assign', {'receivers': ['a.b'], 'receiver_types': [defs.Relay], 'value': defs.Integer, 'var_type': defs.Empty}),
@@ -699,7 +699,7 @@ class TestDefinition(TestCase):
 		self.assertEqual(type(node.value), expected['value'])
 		self.assertTrue(node.var_type.is_a(expected['var_type']))
 
-	@data_provider([
+	@data_provider(lambda: [
 		('a += 1', 'file_input.aug_assign', {'receiver': 'a', 'receiver_type': defs.Var, 'operator': '+=', 'value': defs.Integer}),
 		('a.b -= 1.0', 'file_input.aug_assign', {'receiver': 'a.b', 'receiver_type': defs.Relay, 'operator': '-=', 'value': defs.Float}),
 		('a[0] *= 0', 'file_input.aug_assign', {'receiver': 'a.0', 'receiver_type': defs.Indexer, 'operator': '*=', 'value': defs.Integer}),
@@ -711,7 +711,7 @@ class TestDefinition(TestCase):
 		self.assertEqual(node.operator.tokens, expected['operator'])
 		self.assertEqual(type(node.value), expected['value'])
 
-	@data_provider([
+	@data_provider(lambda: [
 		('del a', 'file_input.del_stmt', {'targets': [defs.Var]}),
 		('del a.b', 'file_input.del_stmt', {'targets': [defs.Relay]}),
 		('del a[0]', 'file_input.del_stmt', {'targets': [defs.Indexer]}),
@@ -721,7 +721,7 @@ class TestDefinition(TestCase):
 		node = self.fixture.custom_nodes_by(source, full_path).as_a(defs.Delete)
 		self.assertEqual([type(node) for node in node.targets], expected['targets'])
 
-	@data_provider([
+	@data_provider(lambda: [
 		('def func() -> int: return 1', 'file_input.function_def.function_def_raw.block.return_stmt', {'return_value': defs.Integer}),
 		('def func() -> None: return', 'file_input.function_def.function_def_raw.block.return_stmt', {'return_value': defs.Empty}),
 	])
@@ -729,14 +729,14 @@ class TestDefinition(TestCase):
 		node = self.fixture.custom_nodes_by(source, full_path).as_a(defs.Return)
 		self.assertEqual(type(node.return_value), expected['return_value'])
 
-	@data_provider([
+	@data_provider(lambda: [
 		('def func() -> Iterator[int]: yield 1', 'file_input.function_def.function_def_raw.block.yield_stmt', {'yield_value': defs.Integer}),
 	])
 	def test_yield(self, source: str, full_path: str, expected: dict[str, Any]) -> None:
 		node = self.fixture.custom_nodes_by(source, full_path).as_a(defs.Yield)
 		self.assertEqual(type(node.yield_value), expected['yield_value'])
 
-	@data_provider([
+	@data_provider(lambda: [
 		('assert True', 'file_input.assert_stmt', {'condition': defs.Truthy, 'assert_body': defs.Empty}),
 		('assert n == 1, "message"', 'file_input.assert_stmt', {'condition': defs.Comparison, 'assert_body': defs.String}),
 		('assert a.ok, Exception', 'file_input.assert_stmt', {'condition': defs.Relay, 'assert_body': defs.Var}),
@@ -746,7 +746,7 @@ class TestDefinition(TestCase):
 		self.assertEqual(type(node.condition), expected['condition'])
 		self.assertEqual(type(node.assert_body), expected['assert_body'])
 
-	@data_provider([
+	@data_provider(lambda: [
 		('raise Exception()', 'file_input.raise_stmt', {'throws': defs.FuncCall, 'via': defs.Empty}),
 		('raise Exception() from e', 'file_input.raise_stmt', {'throws': defs.FuncCall, 'via': defs.Var}),
 		('raise e', 'file_input.raise_stmt', {'throws': defs.Var, 'via': defs.Empty}),
@@ -758,14 +758,14 @@ class TestDefinition(TestCase):
 		self.assertEqual(type(node.throws), expected['throws'])
 		self.assertEqual(type(node.via), expected['via'])
 
-	@data_provider([
+	@data_provider(lambda: [
 		('pass', 'file_input.pass_stmt'),
 		('if True: pass', 'file_input.if_stmt.if_clause.block.pass_stmt'),
 	])
 	def test_pass(self, source: str, full_path: str) -> None:
 		self.assertEqual(defs.Pass, type(self.fixture.custom_nodes_by(source, full_path)))
 
-	@data_provider([
+	@data_provider(lambda: [
 		('break', 'file_input.break_stmt'),
 		('for i in range(1): break', 'file_input.for_stmt.block.break_stmt'),
 		('while True: break', 'file_input.while_stmt.block.break_stmt'),
@@ -773,7 +773,7 @@ class TestDefinition(TestCase):
 	def test_break(self, source: str, full_path: str) -> None:
 		self.assertEqual(defs.Break, type(self.fixture.custom_nodes_by(source, full_path)))
 
-	@data_provider([
+	@data_provider(lambda: [
 		('continue', 'file_input.continue_stmt'),
 		('for i in range(1): continue', 'file_input.for_stmt.block.continue_stmt'),
 		('while True: continue', 'file_input.while_stmt.block.continue_stmt'),
@@ -781,7 +781,7 @@ class TestDefinition(TestCase):
 	def test_continue(self, source: str, full_path: str) -> None:
 		self.assertEqual(defs.Continue, type(self.fixture.custom_nodes_by(source, full_path)))
 
-	@data_provider([
+	@data_provider(lambda: [
 		('# abc', 'file_input.comment_stmt'),
 		('# abc\na\n# def', 'file_input.comment_stmt[2]'),
 		('if True:\n\t# abc\n\t...', 'file_input.if_stmt.if_clause.block.comment_stmt'),
@@ -789,7 +789,7 @@ class TestDefinition(TestCase):
 	def test_comment(self, source: str, full_path: str) -> None:
 		self.assertEqual(defs.Comment, type(self.fixture.custom_nodes_by(source, full_path)))
 
-	@data_provider([
+	@data_provider(lambda: [
 		('from a.b.c import A, B', 'file_input.import_stmt', {'import_path': 'a.b.c', 'symbols': ['A', 'B']}),
 		('from a.b.c import (A, B)', 'file_input.import_stmt', {'import_path': 'a.b.c', 'symbols': ['A', 'B']}),
 		('from a.b.c import A, B as C', 'file_input.import_stmt', {'import_path': 'a.b.c', 'symbols': ['A', 'C']}),
@@ -803,14 +803,14 @@ class TestDefinition(TestCase):
 
 	# Primary
 
-	@data_provider([
+	@data_provider(lambda: [
 		('a(b=c)', 'file_input.funccall.arguments.argvalue.name', defs.ArgumentLabel),
 	])
 	def test_argument_label(self, source: str, full_path: str, expected: type) -> None:
 		node = self.fixture.custom_nodes_by(source, full_path).as_a(defs.ArgumentLabel)
 		self.assertEqual(type(node), expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		# Local
 		('a = 0', 'file_input.assign.assign_namelist.var', defs.DeclLocalVar),
 		('a: int = 0', 'file_input.anno_assign.assign_namelist.var', defs.DeclLocalVar),
@@ -843,7 +843,7 @@ class TestDefinition(TestCase):
 		node = self.fixture.custom_nodes_by(source, full_path).as_a(defs.Declable)
 		self.assertEqual(type(node), expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		# Relay
 		('a(self.v)', 'file_input.funccall.arguments.argvalue.getattr', defs.Relay),
 		('a().b', 'file_input.getattr', defs.Relay),
@@ -883,7 +883,7 @@ class TestDefinition(TestCase):
 		node = self.fixture.custom_nodes_by(source, full_path).as_a(defs.Reference)
 		self.assertEqual(type(node), expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		# left(Reference)
 		('a.b.c', 'file_input.getattr', defs.Relay),
 		('self.a.b', 'file_input.getattr', defs.Relay),
@@ -909,7 +909,7 @@ class TestDefinition(TestCase):
 		self.assertEqual(type(node.receiver), expected)
 		self.assertEqual(defs.Var, type(node.prop))
 
-	@data_provider([
+	@data_provider(lambda: [
 		('a[0]', 'file_input.getitem', {'receiver': 'a', 'receiver_type': defs.Var, 'keys': ['0'], 'key_types': [defs.Integer]}),
 		('a[b]', 'file_input.getitem', {'receiver': 'a', 'receiver_type': defs.Var, 'keys': ['b'], 'key_types': [defs.Var]}),
 		('a[b()]', 'file_input.getitem', {'receiver': 'a', 'receiver_type': defs.Var, 'keys': ['b'], 'key_types': [defs.FuncCall]}),
@@ -930,7 +930,7 @@ class TestDefinition(TestCase):
 		unexpected_key_types = [key for key in node.keys if type(key) not in expected['key_types']]
 		self.assertEqual('ok' if len(unexpected_key_types) == 0 else unexpected_key_types, 'ok')
 
-	@data_provider([
+	@data_provider(lambda: [
 		('from path.to import A', 'file_input.import_stmt.dotted_name', {'type': defs.ImportPath, 'path': 'path.to'}),
 		('@path.to(a, b)\ndef func() -> None: ...', 'file_input.function_def.decorators.decorator.dotted_name', {'type': defs.DecoratorPath, 'path': 'path.to'}),
 	])
@@ -939,7 +939,7 @@ class TestDefinition(TestCase):
 		self.assertEqual(type(node), expected['type'])
 		self.assertEqual(node.tokens, expected['path'])
 
-	@data_provider([
+	@data_provider(lambda: [
 		# General
 		('a: int = 0', 'file_input.anno_assign.typed_var', {'type': defs.VarOfType, 'annotations': []}),
 		('a: \'int\' = 0', 'file_input.anno_assign.typed_var', {'type': defs.VarOfType, 'annotations': []}),
@@ -1008,7 +1008,7 @@ class TestDefinition(TestCase):
 		self.assertEqual(type(node), expected['type'])
 		self.assertEqual([type(node) for node in node.annotations], expected['annotations'])
 
-	@data_provider([
+	@data_provider(lambda: [
 		('a: list[int] = []', 'file_input.anno_assign.typed_getitem', {'type_name': 'list', 'value_type': defs.VarOfType}),
 	])
 	def test_list_type(self, source: str, full_path: str, expected: dict[str, Any]) -> None:
@@ -1016,7 +1016,7 @@ class TestDefinition(TestCase):
 		self.assertEqual(node.type_name.tokens, expected['type_name'])
 		self.assertEqual(type(node.value_type), expected['value_type'])
 
-	@data_provider([
+	@data_provider(lambda: [
 		('a: dict[str, int] = {}', 'file_input.anno_assign.typed_getitem', {'type_name': 'dict', 'key_type': defs.VarOfType, 'value_type': defs.VarOfType}),
 	])
 	def test_dict_type(self, source: str, full_path: str, expected: dict[str, Any]) -> None:
@@ -1025,7 +1025,7 @@ class TestDefinition(TestCase):
 		self.assertEqual(type(node.key_type), expected['key_type'])
 		self.assertEqual(type(node.value_type), expected['value_type'])
 
-	@data_provider([
+	@data_provider(lambda: [
 		('a: Callable[[], None] = ...', 'file_input.anno_assign.typed_getitem', {'type_name': 'Callable', 'parameters': [], 'return_type': defs.NullType}),
 		('a: Callable[[str], None] = ...', 'file_input.anno_assign.typed_getitem', {'type_name': 'Callable', 'parameters': [defs.VarOfType], 'return_type': defs.NullType}),
 		('a: Callable[[str, int], None] = ...', 'file_input.anno_assign.typed_getitem', {'type_name': 'Callable', 'parameters': [defs.VarOfType, defs.VarOfType], 'return_type': defs.NullType}),
@@ -1040,7 +1040,7 @@ class TestDefinition(TestCase):
 		self.assertEqual([type(parameter) for parameter in node.parameters], expected['parameters'])
 		self.assertEqual(type(node.return_type), expected['return_type'])
 
-	@data_provider([
+	@data_provider(lambda: [
 		('a: A[str, int] = {}', 'file_input.anno_assign.typed_getitem', {'type_name': 'A', 'sub_types': [defs.VarOfType, defs.VarOfType]}),
 	])
 	def test_custom_type(self, source: str, full_path: str, expected: dict[str, Any]) -> None:
@@ -1048,7 +1048,7 @@ class TestDefinition(TestCase):
 		self.assertEqual(node.type_name.tokens, expected['type_name'])
 		self.assertEqual([type(in_type) for in_type in node.sub_types], expected['sub_types'])
 
-	@data_provider([
+	@data_provider(lambda: [
 		('T = TypedDict("T", {"s": str})', 'file_input.class_assign.typed_dict', {'type_name': 'dict', 'key_type': defs.LiteralType, 'value_type': defs.VarOfType}),
 		('T = TypedDict("T", {"d": list[str]})', 'file_input.class_assign.typed_dict', {'type_name': 'dict', 'key_type': defs.LiteralType, 'value_type': defs.ListType}),
 		('T = TypedDict("T", {"d": dict[str, int]})', 'file_input.class_assign.typed_dict', {'type_name': 'dict', 'key_type': defs.LiteralType, 'value_type': defs.DictType}),
@@ -1062,7 +1062,7 @@ class TestDefinition(TestCase):
 		self.assertEqual(type(node.key_type), expected['key_type'])
 		self.assertEqual(type(node.value_type), expected['value_type'])
 
-	@data_provider([
+	@data_provider(lambda: [
 		('a: str | int = {}', 'file_input.anno_assign.typed_or_expr', {'type_name': 'str.int', 'or_types': [defs.VarOfType, defs.VarOfType]}),
 	])
 	def test_union_type(self, source: str, full_path: str, expected: dict[str, Any]) -> None:
@@ -1070,13 +1070,13 @@ class TestDefinition(TestCase):
 		self.assertEqual(node.type_name.tokens, expected['type_name'])
 		self.assertEqual([type(in_type) for in_type in node.or_types], expected['or_types'])
 
-	@data_provider([
+	@data_provider(lambda: [
 		('a: None = None', 'file_input.anno_assign.typed_none'),
 	])
 	def test_null_type(self, source: str, full_path: str) -> None:
 		self.assertEqual(defs.NullType, type(self.fixture.custom_nodes_by(source, full_path)))
 
-	@data_provider([
+	@data_provider(lambda: [
 		('a(b, c)', 'file_input.funccall', {
 			'type': defs.FuncCall,
 			'calls': {'symbol': 'a', 'var_type': defs.Var},
@@ -1099,7 +1099,7 @@ class TestDefinition(TestCase):
 			self.assertEqual(argument.value.tokens, in_expected['symbol'])
 			self.assertEqual(type(argument.value), in_expected['var_type'])
 
-	@data_provider([
+	@data_provider(lambda: [
 		('def f(n: int) -> None: ...', 'file_input.function_def.function_def_raw.parameters.paramvalue', {'symbol': 'n', 'var_type': defs.VarOfType, 'default_value': defs.Empty, 'packing': ''}),
 		('def f(*args: Any) -> None: ...', 'file_input.function_def.function_def_raw.parameters.starparam', {'symbol': 'args', 'var_type': defs.VarOfType, 'default_value': defs.Empty, 'packing': '*'}),
 		('def f(**kwargs: Any) -> None: ...', 'file_input.function_def.function_def_raw.parameters.kwparams', {'symbol': 'kwargs', 'var_type': defs.VarOfType, 'default_value': defs.Empty, 'packing': '**'}),
@@ -1111,7 +1111,7 @@ class TestDefinition(TestCase):
 		self.assertIsInstance(node.default_value, expected['default_value'])
 		self.assertEqual(node.packing, expected['packing'])
 
-	@data_provider([
+	@data_provider(lambda: [
 		('a(a, 1, True)', 'file_input.funccall.arguments.argvalue[1]', {'label': 'Empty', 'value': defs.Integer, 'unpacking': ''}),
 		('a(1, *a, **b)', 'file_input.funccall.arguments.starargs', {'label': 'Empty', 'value': defs.Var, 'unpacking': '*'}),
 		('a(*[], **c)', 'file_input.funccall.arguments.starargs', {'label': 'Empty', 'value': defs.List, 'unpacking': '*'}),
@@ -1126,14 +1126,14 @@ class TestDefinition(TestCase):
 		self.assertEqual(type(node.value), expected['value'])
 		self.assertEqual(node.unpacking, expected['unpacking'])
 
-	@data_provider([
+	@data_provider(lambda: [
 		('class B(A): ...', 'file_input.class_def.class_def_raw.inherit_arguments.typed_argvalue', {'class_type': defs.VarOfType}),
 	])
 	def test_inherit_argument(self, source: str, full_path: str, expected: dict[str, Any]) -> None:
 		node = self.fixture.custom_nodes_by(source, full_path).as_a(defs.InheritArgument)
 		self.assertEqual(type(node.class_type), expected['class_type'])
 
-	@data_provider([
+	@data_provider(lambda: [
 		('...', 'file_input.elipsis'),
 		('if True: ...', 'file_input.if_stmt.if_clause.block.elipsis'),
 		('a = ...', 'file_input.assign.elipsis'),
@@ -1142,7 +1142,7 @@ class TestDefinition(TestCase):
 	def test_elipsis(self, source: str, full_path: str) -> None:
 		self.assertEqual(defs.Elipsis, type(self.fixture.custom_nodes_by(source, full_path)))
 
-	@data_provider([
+	@data_provider(lambda: [
 		('lambda: 1', 'file_input.lambdadef', {'symbols': [], 'expression': defs.Integer}),
 		('lambda a: None', 'file_input.lambdadef', {'symbols': [defs.DeclLocalVar], 'expression': defs.Null}),
 		('lambda a, b: None', 'file_input.lambdadef', {'symbols': [defs.DeclLocalVar, defs.DeclLocalVar], 'expression': defs.Null}),
@@ -1154,7 +1154,7 @@ class TestDefinition(TestCase):
 
 	# Operator
 
-	@data_provider([
+	@data_provider(lambda: [
 		('-1', 'file_input.factor', {'type': defs.Factor, 'operator': '-', 'value': '1'}),
 		('+1', 'file_input.factor', {'type': defs.Factor, 'operator': '+', 'value': '1'}),
 		('~1', 'file_input.factor', {'type': defs.Factor, 'operator': '~', 'value': '1'}),
@@ -1166,7 +1166,7 @@ class TestDefinition(TestCase):
 		self.assertEqual(node.operator.tokens, expected['operator'])
 		self.assertEqual(node.value.tokens, expected['value'])
 
-	@data_provider([
+	@data_provider(lambda: [
 		('1 or 2', 'file_input.or_test', {'type': defs.OrCompare, 'elements': ['1', 'or', '2']}),
 		('1 and 2', 'file_input.and_test', {'type': defs.AndCompare, 'elements': ['1', 'and', '2']}),
 		('1 < 2', 'file_input.comparison', {'type': defs.Comparison, 'elements': ['1', '<', '2']}),
@@ -1203,7 +1203,7 @@ class TestDefinition(TestCase):
 			else:
 				self.assertEqual(type(element), in_expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('a if b else c', 'file_input.ternary_test', {'primary': defs.Var, 'condition': defs.Var, 'secondary': defs.Var}),
 		('a = 1 if True else 2', 'file_input.assign.ternary_test', {'primary': defs.Integer, 'condition': defs.Truthy, 'secondary': defs.Integer}),
 	])
@@ -1215,7 +1215,7 @@ class TestDefinition(TestCase):
 
 	# Literal
 
-	@data_provider([
+	@data_provider(lambda: [
 		('1', 'file_input.number', {'type': defs.Integer, 'value': '1'}),
 		('0x1', 'file_input.number', {'type': defs.Integer, 'value': '0x1'}),
 		('0.1', 'file_input.number', {'type': defs.Float, 'value': '0.1'}),
@@ -1225,7 +1225,7 @@ class TestDefinition(TestCase):
 		self.assertEqual(type(node), expected['type'])
 		self.assertEqual(node.tokens, expected['value'])
 
-	@data_provider([
+	@data_provider(lambda: [
 		("'abcd'", 'file_input.string', {'type': defs.String, 'value': "'abcd'"}),
 		('"""abcd\nefgh"""', 'file_input.string', {'type': defs.String, 'value': '"""abcd\nefgh"""'}),
 	])
@@ -1234,14 +1234,14 @@ class TestDefinition(TestCase):
 		self.assertEqual(type(node), expected['type'])
 		self.assertEqual(node.tokens, expected['value'])
 
-	@data_provider([
+	@data_provider(lambda: [
 		('True', 'file_input.const_true', defs.Truthy),
 		('False', 'file_input.const_false', defs.Falsy),
 	])
 	def test_boolean(self, source: str, full_path: str, expected: type) -> None:
 		self.assertEqual(type(self.fixture.custom_nodes_by(source, full_path)), expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('a = [0, 1]', 'file_input.assign.list', [{'value': '0', 'value_type': defs.Integer}, {'value': '1', 'value_type': defs.Integer}]),
 		('a = [0, *[]]', 'file_input.assign.list', [{'value': '0', 'value_type': defs.Integer}, {'value_type': defs.List}]),
 		('a = [0, *()]', 'file_input.assign.list', [{'value': '0', 'value_type': defs.Integer}, {'value_type': defs.Tuple}]),
@@ -1256,7 +1256,7 @@ class TestDefinition(TestCase):
 			else:
 				self.assertEqual(type(value.expression), expected[index]['value_type'])
 
-	@data_provider([
+	@data_provider(lambda: [
 		('a = {"b": 0, "c": 1}', 'file_input.assign.dict', [{'key': '"b"', 'value': '0', 'value_type': defs.Integer}, {'key': '"c"', 'value': '1', 'value_type': defs.Integer}]),
 		('a = {"b": 0, **{}}', 'file_input.assign.dict', [{'key': '"b"', 'value': '0', 'value_type': defs.Integer}, {'value_type': defs.Dict}]),
 	])
@@ -1271,7 +1271,7 @@ class TestDefinition(TestCase):
 			else:
 				self.assertEqual(type(item), expected[index]['value_type'])
 
-	@data_provider([
+	@data_provider(lambda: [
 		('a = ()', 'file_input.assign.tuple', []),
 		('a = (1,)', 'file_input.assign.tuple', [{'value': '1', 'value_type': defs.Integer}]),
 		('a = (1, "a", (True))', 'file_input.assign.tuple', [{'value': '1', 'value_type': defs.Integer}, {'value': '"a"', 'value_type': defs.String}, {'value': '', 'value_type': defs.Group}]),
@@ -1287,7 +1287,7 @@ class TestDefinition(TestCase):
 			self.assertEqual(value.tokens, expected[index]['value'])
 			self.assertEqual(type(value), expected[index]['value_type'])
 
-	@data_provider([
+	@data_provider(lambda: [
 		('None', 'file_input.const_none'),
 	])
 	def test_null(self, source: str, full_path: str) -> None:

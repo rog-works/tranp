@@ -6,7 +6,7 @@ from tranp.app.test.helper import data_provider
 
 
 class TestMiddleware(TestCase):
-	@data_provider([
+	@data_provider(lambda: [
 		(0, 'hoge'),
 		(1, 'fuga'),
 		(2, 'piyo'),
@@ -17,7 +17,7 @@ class TestMiddleware(TestCase):
 		actual = instance.emit('hoge', n=n, s=s)
 		self.assertEqual((n, s), actual)
 
-	@data_provider([
+	@data_provider(lambda: [
 		(0, 0),
 		(1, 1),
 		(2, 4),

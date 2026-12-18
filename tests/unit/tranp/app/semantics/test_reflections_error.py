@@ -12,8 +12,8 @@ class TestReflectionsError(TestCase):
 	fixture_module_path = Fixture.fixture_module_path(__file__)
 	fixture = Fixture.make(__file__)
 
-	@data_provider([
-		(ModuleDSN.full_joined(fixture_module_path, 'InvalidOps.tuple_expand.a'), Errors.Fatal, 'Unhandled error'),
+	@data_provider(lambda: [
+		(ModuleDSN.full_joined(TestReflectionsError.fixture_module_path, 'InvalidOps.tuple_expand.a'), Errors.Fatal, 'Unhandled error'),
 	])
 	def test_from_fullyname(self, fullyname: str, expected_error: type[Exception], expected: re.Pattern[str]) -> None:
 		with self.assertRaisesRegex(expected_error, expected):

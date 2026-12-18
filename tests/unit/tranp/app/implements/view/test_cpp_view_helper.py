@@ -6,7 +6,7 @@ from tranp.app.test.helper import data_provider
 
 
 class TestCppViewHelper(TestCase):
-	@data_provider([
+	@data_provider(lambda: [
 		('int n', {'var_type': 'int', 'symbol': 'n', 'default_value': '', 'var_type_origin': 'int'}),
 		('int n = 0', {'var_type': 'int', 'symbol': 'n', 'default_value': '0', 'var_type_origin': 'int'}),
 		('std::string s = ""', {'var_type': 'std::string', 'symbol': 's', 'default_value': '""', 'var_type_origin': 'std::string'}),
@@ -23,7 +23,7 @@ class TestCppViewHelper(TestCase):
 		self.assertEqual(expected['default_value'], instance.default_value)
 		self.assertEqual(expected['var_type_origin'], instance.var_type_origin)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('', [], ''),  # self/clsの検証
 		('int', [], 'int'),
 		('int*', [], 'int*'),
@@ -38,7 +38,7 @@ class TestCppViewHelper(TestCase):
 		actual = CppViewHelper.ParamType.annotated(var_type, annotations, ['std::string'])
 		self.assertEqual(expected, actual)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('', [], ''),  # self/clsの検証
 		('int', [], 'int'),
 		('int*', [], 'int*'),

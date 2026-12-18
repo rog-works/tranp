@@ -5,7 +5,7 @@ from tranp.app.test.helper import data_provider
 
 
 class TestDSN(TestCase):
-	@data_provider([
+	@data_provider(lambda: [
 		('a.b.c', 3),
 		('a.c', 2),
 		('a.b', 2),
@@ -15,7 +15,7 @@ class TestDSN(TestCase):
 	def test_elem_counts(self, origin: str, expected: int) -> None:
 		self.assertEqual(DSN.elem_counts(origin), expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('a.b.c', ['a', 'b', 'c']),
 		('a..c', ['a', 'c']),
 		('a.b', ['a', 'b']),
@@ -27,7 +27,7 @@ class TestDSN(TestCase):
 	def test_elements(self, origin: str, expected: list[str]) -> None:
 		self.assertEqual(DSN.elements(origin), expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		(['a', 'b', 'c'], 'a.b.c'),
 		(['a', '', 'c'], 'a.c'),
 		(['a', 'b', ''], 'a.b'),
@@ -37,7 +37,7 @@ class TestDSN(TestCase):
 	def test_join(self, elems: list[str], expected: str) -> None:
 		self.assertEqual(DSN.join(*elems), expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('a.b.c', 2, 'a.b'),
 		('a.b.c', 4, 'a.b.c'),
 		('a.c', 1, 'a'),
@@ -48,7 +48,7 @@ class TestDSN(TestCase):
 	def test_left(self, origin: str, counts: int, expected: str) -> None:
 		self.assertEqual(DSN.left(origin, counts), expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('a.b.c', 2, 'b.c'),
 		('a.b.c', 4, 'a.b.c'),
 		('a.c', 1, 'c'),
@@ -59,7 +59,7 @@ class TestDSN(TestCase):
 	def test_right(self, origin: str, counts: int, expected: str) -> None:
 		self.assertEqual(DSN.right(origin, counts), expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('a.b.c', 'a'),
 		('a.b.c', 'a'),
 		('b.c', 'b'),
@@ -70,7 +70,7 @@ class TestDSN(TestCase):
 	def test_root(self, origin: str, expected: str) -> None:
 		self.assertEqual(DSN.root(origin), expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('a.b.c', 'b'),
 		('a.b.c', 'b'),
 		('b.c', 'b'),

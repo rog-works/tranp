@@ -12,7 +12,7 @@ T_FileInput = TypedDict('T_FileInput', {'statements': list[T_Sum]})
 class TestSerializer(TestCase):
 	fixture = Fixture.make(__file__)
 
-	@data_provider([
+	@data_provider(lambda: [
 		(
 			'1 + 2',
 			'file_input',

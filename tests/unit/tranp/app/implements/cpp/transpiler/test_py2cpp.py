@@ -55,7 +55,7 @@ class TestPy2Cpp(TestCase):
 		to_fullyname(TranspilerOptions): lambda: TranspilerOptions(verbose=verbose_on(), env={'cvars': {'AltCSP': 'CSP'}}),
 	})
 
-	@data_provider([
+	@data_provider(lambda: [
 		('', 'import_stmt[1]', defs.Import, '#include <functional>'),
 
 		('', 'funccall[9]', defs.FuncCall, '#pragma once'),
@@ -475,8 +475,8 @@ class TestPy2Cpp(TestCase):
 		('ForFuncCall.Func.c_func', 'function_def_raw.block.anno_assign[3]', defs.AnnoAssign, 'std::string s = dc["f"](1);'),
 
 		('ForFuncCall.Class.literalize', 'function_def_raw.block.funccall[0]', defs.FuncCall, 'printf("Class2");'),
-		('ForFuncCall.Class.literalize', 'function_def_raw.block.funccall[1]', defs.FuncCall, f'printf("{fixture_module_path}");'),
-		('ForFuncCall.Class.literalize', 'function_def_raw.block.funccall[2]', defs.FuncCall, f'printf("{fixture_module_path}");'),
+		('ForFuncCall.Class.literalize', 'function_def_raw.block.funccall[1]', defs.FuncCall, f'printf("{TestPy2Cpp.fixture_module_path}");'),
+		('ForFuncCall.Class.literalize', 'function_def_raw.block.funccall[2]', defs.FuncCall, f'printf("{TestPy2Cpp.fixture_module_path}");'),
 		('ForFuncCall.Class.literalize', 'function_def_raw.block.funccall[3]', defs.FuncCall, 'printf("Inner2");'),
 		('ForFuncCall.Class.literalize', 'function_def_raw.block.funccall[4]', defs.FuncCall, 'printf("in_local");'),
 		('ForFuncCall.Class.literalize', 'function_def_raw.block.funccall[5]', defs.FuncCall, 'printf("ForClass::Alias2::in_local");'),

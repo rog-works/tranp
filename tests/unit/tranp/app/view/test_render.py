@@ -172,7 +172,7 @@ class TestRenderer(TestCase):
 			print(actual)
 			raise
 
-	@data_provider([
+	@data_provider(lambda: [
 		('_class', {'original': 'A', 'alias': '', 'prefix': False, 'fullyname': 'module.path.to.A#A'}, 'A'),
 		('_class', {'original': '_A', 'alias': '', 'prefix': False, 'fullyname': 'module.path.to.A#A'}, 'p_A'),
 		('_class', {'original': '__init__', 'alias': '', 'prefix': False, 'fullyname': 'module.path.to.A#A'}, '__init__'),
@@ -194,28 +194,28 @@ class TestRenderer(TestCase):
 	def test_render_alias(self, spec: str, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender(f'alias/{spec}', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'accessor': '', 'symbol': 'B', 'actual_type': 'A'}, 'using B = A;'),
 		({'accessor': 'public', 'symbol': 'B', 'actual_type': 'A'}, 'public: using B = A;'),
 	])
 	def test_render_alt_class(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('class/alt_class', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'label': '', 'value': 1}, '1'),
 		({'label': 'a', 'value': 1}, '1'),
 	])
 	def test_render_argument(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('expression/argument', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'condition': 'n == 1', 'assert_body': ''}, 'assert(n == 1);'),
 		({'condition': 'a.ok', 'assert_body': 'std::exception'}, 'assert(a.ok); // std::exception'),
 	])
 	def test_render_assert(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('statement/assert', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('move_assign', {'receiver': 'hoge', 'value': '1234'}, 'hoge = 1234;'),
 		('move_assign_dict', {'receiver': 'hoge[0]', 'value': '1234'}, 'hoge[0] = 1234;'),
 		('move_assign_declare', {'receiver': 'hoge', 'value': '1234', 'var_type': 'int'}, 'int hoge = 1234;'),
@@ -231,14 +231,14 @@ class TestRenderer(TestCase):
 	def test_render_assign(self, template: str, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender(f'assign/{template}', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'value_type': 'float', 'size': '10', 'default': '{100.0}', 'default_is_list': True}, 'std::vector<float>(10, 100.0)'),
 		({'value_type': 'float', 'size': '10', 'default': 'std::vector<float>()', 'default_is_list': False}, 'std::vector<float>(10)'),
 	])
 	def test_render_binary_operator_fill_list(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('operation/binary_fill_list', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'left': 'key', 'operator': 'in', 'right': 'items', 'right_is_dict': True}, 'items.contains(key)'),
 		({'left': 'key', 'operator': 'not.in', 'right': 'items', 'right_is_dict': True}, '(!items.contains(key))'),
 		({'left': 'value', 'operator': 'in', 'right': 'values', 'right_is_dict': False}, '(std::find(values.begin(), values.end(), value) != values.end())'),
@@ -247,7 +247,7 @@ class TestRenderer(TestCase):
 	def test_render_binary_operator_in(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('operation/binary_in', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'left': 'a', 'operator': 'is', 'right': 'b', 'left_var_type': 'int'}, 'a == b'),
 		({'left': 'a', 'operator': 'is.not', 'right': 'b', 'left_var_type': 'int'}, 'a != b'),
 		({'left': 'a', 'operator': 'and', 'right': 'b', 'left_var_type': 'int'}, 'a && b'),
@@ -263,7 +263,7 @@ class TestRenderer(TestCase):
 	def test_render_binary_operator(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('operation/binary_operator', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('callable_type', {'type_name': 'Callable', 'parameters': ['int', 'float'], 'return_type': 'bool', 'annotations': []}, 'std::function<bool(int, float)>'),
 		('callable_type', {'type_name': 'Callable', 'parameters': ['int', 'float'], 'return_type': 'bool', 'annotations': ['Embed::immutable']}, 'const std::function<bool(int, float)>&'),
 		('callable_type', {'type_name': 'Callable', 'parameters': ['int', 'float'], 'return_type': 'bool', 'annotations': ['Embed::reference']}, 'std::function<bool(int, float)>&'),
@@ -274,25 +274,25 @@ class TestRenderer(TestCase):
 	def test_render_callable_type(self, spec: str, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender(f'type/{spec}', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'var_type': 'Exception', 'symbol': 'e', 'statements': ['pass;']}, '} catch (const Exception& e) {\n\tpass;'),
 	])
 	def test_render_catch(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('flow/catch', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'accessor': 'public', 'decl_class_var': 'float a;'}, 'public: inline static float a;'),
 	])
 	def test_render_class_decl_class_var(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('class/_decl_class_var', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'accessor': 'public', 'decl_this_var': 'float a;', 'annotations': []}, 'public: float a;'),
 	])
 	def test_render_class_decl_this_var(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('class/_decl_this_var', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		(
 			{
 				'symbol': 'Hoge',
@@ -474,7 +474,7 @@ class TestRenderer(TestCase):
 	def test_render_class(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('class/class', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		(
 			'list_comp',
 			{
@@ -557,7 +557,7 @@ class TestRenderer(TestCase):
 	def test_render_comp(self, spec: str, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender(f'comp/{spec}', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'symbols': ['value'], 'iterates': 'values', 'is_const': False, 'is_addr_raw': False}, 'auto& value : values'),
 		({'symbols': ['value'], 'iterates': 'values', 'is_const': True, 'is_addr_raw': False}, 'const auto& value : values'),
 		({'symbols': ['value'], 'iterates': 'values', 'is_const': False, 'is_addr_raw': True}, 'auto value : values'),
@@ -568,7 +568,7 @@ class TestRenderer(TestCase):
 	def test_render_comp_for(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('comp/comp_for', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'symbols': ['key'], 'iterates': 'items', 'is_const': False, 'is_addr_raw': False, 'method': dict.keys.__name__}, 'auto& [key, l_] : items'),
 		({'symbols': ['key'], 'iterates': 'items', 'is_const': True, 'is_addr_raw': False, 'method': dict.keys.__name__}, 'const auto& [key, l_] : items'),
 		({'symbols': ['value'], 'iterates': 'items', 'is_const': False, 'is_addr_raw': False, 'method': dict.values.__name__}, 'auto& [l_, value] : items'),
@@ -579,7 +579,7 @@ class TestRenderer(TestCase):
 	def test_render_comp_for_dict(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('comp/comp_for_dict', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'initializer_indexs': [], 'initializer_index_of_super': -1, 'statements': ['this->a += 2;']}, ''),
 		({'initializer_indexs': [0, 1], 'initializer_index_of_super': -1, 'statements': ['int this->a = 1;', 'int this->b{};', 'this->a += 2;']}, ' : a(1), b{}'),
 		({'initializer_indexs': [], 'initializer_index_of_super': 0, 'statements': ['NS::A::__init__(a, b);', 'this->a += 2;']}, ' : A(a, b)'),
@@ -588,7 +588,7 @@ class TestRenderer(TestCase):
 	def test_render_constructor_initializer(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('function/_initializer', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'var_type': 'CP<int>', 'annotations': []}, 'int*'),
 		({'var_type': 'CW<int>', 'annotations': []}, 'int*'),
 		({'var_type': 'CSP<int>', 'annotations': []}, 'std::shared_ptr<int>'),
@@ -631,13 +631,13 @@ class TestRenderer(TestCase):
 	def test_render_custom_type(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('type/custom_type', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'path': 'deco', 'arguments': ['a', 'b']}, 'deco(a, b)'),
 	])
 	def test_render_decorator(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('element/decorator', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'targets': [{'receiver': 'obj', 'type': 'otherwise'}]}, 'delete obj;'),
 		({'targets': [{'receiver': 'l', 'type': 'list', 'key': '1'}]}, 'l.erase(l.begin() + 1);'),
 		({'targets': [{'receiver': 'd', 'type': 'dict', 'key': '"a"'}]}, 'd.erase("a");'),
@@ -646,7 +646,7 @@ class TestRenderer(TestCase):
 	def test_render_delete(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender(f'statement/delete', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'type_name': 'std::map', 'key_type': 'std::string', 'value_type': 'int', 'annotations': []}, 'std::map<std::string, int>'),
 		({'type_name': 'std::map', 'key_type': 'std::string', 'value_type': 'int', 'annotations': ['Embed::immutable']}, 'const std::map<std::string, int>&'),
 		({'type_name': 'std::map', 'key_type': 'std::string', 'value_type': 'int', 'annotations': ['Embed::reference']}, 'std::map<std::string, int>&'),
@@ -654,7 +654,7 @@ class TestRenderer(TestCase):
 	def test_render_dict_type(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender(f'type/dict_type', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		(
 			{
 				'data': {
@@ -744,7 +744,7 @@ class TestRenderer(TestCase):
 	def test_render_doc_string(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('literal/doc_string', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		(
 			{
 				'statements': ['int x = 0;'],
@@ -777,7 +777,7 @@ class TestRenderer(TestCase):
 	def test_render_entrypoint(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('block/entrypoint', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		(
 			{
 				'symbol': 'Values',
@@ -820,14 +820,14 @@ class TestRenderer(TestCase):
 	def test_render_enum(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('class/enum', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'symbols': ['key', 'value'], 'iterates': 'items', 'statements': [], 'is_const': False, 'is_addr_raw': False}, 'for (auto& [key, value] : items) {\n}'),
 		({'symbols': ['key', 'value'], 'iterates': 'items', 'statements': [], 'is_const': True, 'is_addr_raw': False}, 'for (const auto& [key, value] : items) {\n}'),
 	])
 	def test_render_for_dict(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('flow/for/dict', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		(
 			{
 				'symbols': ['index', 'value'],
@@ -845,14 +845,14 @@ class TestRenderer(TestCase):
 	def test_render_for_enumerate(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('flow/for/enumerate', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'symbol': 'index', 'begin': '0', 'size': 'limit', 'step': '1', 'statements': ['pass;']}, 'for (auto index = 0; index < limit; index += 1) {\n\tpass;\n}'),
 		({'symbol': 'index', 'begin': 'begin', 'size': 'limit', 'step': 'step', 'statements': ['pass;']}, 'for (auto index = begin; index < limit; index += step) {\n\tpass;\n}'),
 	])
 	def test_render_for_range(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('flow/for/range', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'symbols': ['value'], 'iterates': 'values', 'statements': ['pass;'], 'is_const': False, 'is_addr_raw': False}, 'for (auto& value : values) {\n\tpass;\n}'),
 		({'symbols': ['value'], 'iterates': 'values', 'statements': ['pass;'], 'is_const': True, 'is_addr_raw': False}, 'for (const auto& value : values) {\n\tpass;\n}'),
 		({'symbols': ['value'], 'iterates': 'values', 'statements': ['pass;'], 'is_const': False, 'is_addr_raw': True}, 'for (auto value : values) {\n\tpass;\n}'),
@@ -861,33 +861,33 @@ class TestRenderer(TestCase):
 	def test_render_for(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('flow/for/default', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'arguments': ['*this', 'method_name', 'arg1', 'arg2'], 'operator': '->'}, '(this->*(method_name))(arg1, arg2)'),
 		({'arguments': ['this->a', 'method_name', 'arg1', 'arg2'], 'operator': '.'}, '(this->a.*(method_name))(arg1, arg2)'),
 	])
 	def test_render_func_call_c_func_invoke(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('func_call/c_func_invoke', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'arguments': ['"<string>"']}, '#include <string>'),
 		({'arguments': ['"' '"path/to/module.h"' '"']}, '#include "path/to/module.h"'),
 	])
 	def test_render_func_call_c_include(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('func_call/c_include', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'arguments': ['"MACRO()"']}, 'MACRO()'),
 	])
 	def test_render_func_call_c_macro(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('func_call/c_macro', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'arguments': ['"once"']}, '#pragma once'),
 	])
 	def test_render_func_call_c_pragma(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('func_call/c_pragma', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'from_type': 'bool', 'calls': 'byte', 'arguments': ['true'], 'is_statement': True}, '(byte(true));'),
 		({'from_type': 'bool', 'calls': 'int', 'arguments': ['true'], 'is_statement': True}, '(int(true));'),
 		({'from_type': 'bool', 'calls': 'uint32', 'arguments': ['true'], 'is_statement': True}, '(uint32(true));'),
@@ -934,13 +934,13 @@ class TestRenderer(TestCase):
 	def test_render_func_call_cast_bin_to_bin(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('func_call/cast_bin_to_bin', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'calls': 'int', 'arguments': ['1.0f'], 'is_statement': True, 'from_type': 'float'}, 'std::to_string(1.0f);'),
 	])
 	def test_render_func_call_cast_bin_to_str(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('func_call/cast_bin_to_str', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'arguments': ['"A"'], 'is_statement': True}, "'A';"),
 		({'arguments': ['"""'], 'is_statement': True}, "'\"';"),
 		({'arguments': ['string[0]'], 'is_statement': True}, "string[0];"),
@@ -948,19 +948,19 @@ class TestRenderer(TestCase):
 	def test_render_func_call_cast_char(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('func_call/cast_char', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'calls': 'A::Values', 'arguments': ['0'], 'is_statement': True}, '(A::Values(0));'),
 	])
 	def test_render_func_call_cast_enum(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('func_call/cast_enum', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'arguments': ['iterates'], 'is_statement': True}, 'iterates;'),
 	])
 	def test_render_func_call_cast_list(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('func_call/cast_list', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'calls': 'int', 'arguments': ['"1"'], 'is_statement': True}, 'std::stoi("1");'),
 		({'calls': 'int', 'arguments': ['"ff"', '16'], 'is_statement': True}, 'std::stoi("ff", 0, 16);'),
 		({'calls': 'float', 'arguments': ['"1.0"'], 'is_statement': True}, 'std::stod("1.0");'),
@@ -968,13 +968,13 @@ class TestRenderer(TestCase):
 	def test_render_func_call_cast_str_to_bin(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('func_call/cast_str_to_bin', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'calls': 'std::string', 'arguments': ['"1"'], 'is_statement': True}, 'std::string("1");'),
 	])
 	def test_render_func_call_cast_str_to_str(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('func_call/cast_str_to_str', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'receiver': 'p', 'arguments': ['int'], 'cvar_type': 'CP', 'is_statement': True}, 'dynamic_cast<int*>(p);'),
 		({'receiver': 'p', 'arguments': ['int'], 'cvar_type': 'CW', 'is_statement': True}, 'dynamic_cast<int*>(p);'),
 		({'receiver': 'p', 'arguments': ['int'], 'cvar_type': 'CSP', 'is_statement': True}, 'std::dynamic_pointer_cast<int>(p);'),
@@ -982,13 +982,13 @@ class TestRenderer(TestCase):
 	def test_render_func_call_cvar_as_a(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('func_call/cvar_as_a', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'arguments': ['from'], 'receiver': 'to', 'is_statement': True}, 'to = from;'),
 	])
 	def test_render_func_call_cvar_copy(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('func_call/cvar_copy', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'receiver': 'p', 'arguments': ['int'], 'cvar_type': 'CP', 'is_statement': True}, 'static_cast<int*>(p);'),
 		({'receiver': 'p', 'arguments': ['int'], 'cvar_type': 'CW', 'is_statement': True}, 'static_cast<int*>(p);'),
 		({'receiver': 'p', 'arguments': ['int'], 'cvar_type': 'CSP', 'is_statement': True}, 'std::static_pointer_cast<int>(p);'),
@@ -996,37 +996,37 @@ class TestRenderer(TestCase):
 	def test_render_func_call_cvar_down(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('func_call/cvar_down', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'receiver': 'up', 'is_statement': True}, 'std::move(up);'),
 	])
 	def test_render_func_call_cvar_move(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('func_call/cvar_move', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'arguments': ['A(0)'], 'is_statement': True}, 'new A(0);'),
 	])
 	def test_render_func_call_cvar_new_addr(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('func_call/cvar_new_addr', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'cvar_type': 'CSP', 'var_type': 'std::vector<A>', 'initializer': '{0}, {1}', 'is_statement': True}, 'std::shared_ptr<std::vector<A>>(new std::vector<A>({0}, {1}));'),
 	])
 	def test_render_func_call_cvar_new_smart_list(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('func_call/cvar_new_smart_list', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'cvar_type': 'CSP', 'var_type': 'A', 'initializer': '0', 'is_statement': True}, 'std::make_shared<A>(0);'),
 	])
 	def test_render_func_call_cvar_new_smart(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('func_call/cvar_new_smart', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'cvar_type': 'CSP', 'var_type': 'int', 'is_statement': True}, 'std::shared_ptr<int>();'),
 	])
 	def test_render_func_call_cvar_smart_empty(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('func_call/cvar_smart_empty', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'cvar_type': 'CP', 'arguments': ['n'], 'is_statement': True}, '(&(n));'),
 		({'cvar_type': 'CPConst', 'arguments': ['n'], 'is_statement': True}, '(&(n));'),
 		({'cvar_type': 'CP', 'arguments': ['*this'], 'is_statement': True}, '(this);'),
@@ -1041,13 +1041,13 @@ class TestRenderer(TestCase):
 	def test_render_func_call_cvar_to(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('func_call/cvar_to', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'arguments': ['"s"', '-1'], 'receiver': 'items', 'operator': '.', 'is_statement': True}, 'items.contains("s") ? items["s"] : -1;'),
 	])
 	def test_render_func_call_dict_get(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('func_call/dict_get', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		(
 			{
 				'var_type': 'int',
@@ -1069,7 +1069,7 @@ class TestRenderer(TestCase):
 	def test_render_func_call_dict_keys(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('func_call/dict_keys', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		(
 			{
 				'var_type': 'int',
@@ -1090,7 +1090,7 @@ class TestRenderer(TestCase):
 	def test_render_func_call_dict_pop(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('func_call/dict_pop', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		(
 			{
 				'var_type': 'int',
@@ -1112,7 +1112,7 @@ class TestRenderer(TestCase):
 	def test_render_func_call_dict_values(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('func_call/dict_values', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'calls': 'static_cast', 'arguments': ['Class*', 'p'], 'begin_index': 1, 'is_statement': True}, 'static_cast<Class*>(p);'),
 		({'calls': 'number', 'arguments': ['int', 'float'], 'begin_index': 2, 'is_statement': True}, 'number<int, float>();'),
 		({'calls': 'number', 'arguments': ['int', 'float', '1'], 'begin_index': 2, 'is_statement': True}, 'number<int, float>(1);'),
@@ -1120,25 +1120,25 @@ class TestRenderer(TestCase):
 	def test_render_func_call_generic_call(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('func_call/generic_call', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'arguments': ['values'], 'is_statement': True}, 'values.size();'),
 	])
 	def test_render_func_call_len(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('func_call/len', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'receiver': 'values', 'operator': '.', 'arguments': ['1', 'value']}, 'values.insert(values.begin() + 1, value)'),
 	])
 	def test_render_func_call_list_insert(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('func_call/list_insert', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'receiver': 'values', 'operator': '.', 'arguments': ['values2']}, 'values.insert(values.end(), values2)'),
 	])
 	def test_render_func_call_list_extend(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('func_call/list_extend', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		(
 			{
 				'var_type': 'int',
@@ -1177,7 +1177,7 @@ class TestRenderer(TestCase):
 	def test_render_func_call_list_pop(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('func_call/list_pop', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'calls': 'path.to.arr', 'sorter': '[](Entry entry) -> Any { return entry.value; }', 'arguments': [], 'is_statement': True}, 'path.to.arr([&](const Entry& a, const Entry& b) -> bool { return a.value < b.value; });'),
 		({'calls': 'path.to.arr', 'sorter': '[](Entry entry) -> Any { return order(entry); }', 'arguments': [], 'is_statement': True}, 'path.to.arr([&](const Entry& a, const Entry& b) -> bool { return order(a) < order(b); });'),
 		({'calls': 'path.to.arr', 'sorter': '[](Entry entry) -> Any { return order(entry.value); }', 'arguments': [], 'is_statement': True}, 'path.to.arr([&](const Entry& a, const Entry& b) -> bool { return order(a.value) < order(b.value); });'),
@@ -1190,13 +1190,13 @@ class TestRenderer(TestCase):
 	def test_render_func_call_list_sort(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('func_call/list_sort', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'arguments': ['"%d, %f"', '1', '1.0f'], 'is_statement': True}, 'printf("%d, %f", 1, 1.0f);'),
 	])
 	def test_render_func_call_print(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('func_call/print', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'arguments': ['this->b', 'this->n', '1.0', 'this->s'], 'is_statement': True, 'format': '"b: {b}, n: {n}, f: {f}, s: {s}"', 'is_literal': True, 'formatters': [
 			{'label': 'b', 'tag': '%d', 'var_type': 'bool', 'is_literal': False},
 			{'label': 'n', 'tag': '%d', 'var_type': 'int', 'is_literal': False},
@@ -1207,7 +1207,7 @@ class TestRenderer(TestCase):
 	def test_render_func_call_str_format(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('func_call/str_format', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'class_symbol': 'A'}, 'A'),
 		({'class_symbol': 'A<T>'}, 'A'),
 		({'class_symbol': 'A<int>::B<T>'}, 'A<int>::B'),
@@ -1215,13 +1215,13 @@ class TestRenderer(TestCase):
 	def test_render_func_call_super(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('func_call/super', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'calls': 'A.func', 'arguments': ['1 + 2', 'A.value']}, 'A.func(1 + 2, A.value)'),
 	])
 	def test_render_func_call(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('func_call/default', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		(
 			{
 				'symbol': 'keys',
@@ -1255,7 +1255,7 @@ class TestRenderer(TestCase):
 	def test_render_function_iterator_list_complex(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('function/_iterator_list_complex', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'parameters': ['A self'], 'decorators': []}, ''),
 		({'parameters': ['A self', 'bool b'], 'decorators': []}, 'bool b'),
 		({'parameters': ['type<A> cls'], 'decorators': []}, ''),
@@ -1265,7 +1265,7 @@ class TestRenderer(TestCase):
 	def test_render_function_params(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('function/_params', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		(
 			'function',
 			Expects.function(symbol='func', parameters=['const std::string& text', 'int value = 1'], return_type='int', decorators=['deco(A, B)'], template_types=['T'], statements=['return value + 1;']),
@@ -1476,7 +1476,7 @@ class TestRenderer(TestCase):
 	def test_render_function(self, template: str, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender(f'function/{template}', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('if', {'condition': 'value == 1', 'statements': ['pass;'], 'else_ifs': [], 'else_clause': ''}, 'if (value == 1) {\n\tpass;\n}'),
 		('if', {'condition': 'value == 1', 'statements': ['pass;'], 'else_ifs': ['} else if (value == 2) {\n\tpass;'], 'else_clause': ''}, 'if (value == 1) {\n\tpass;\n} else if (value == 2) {\n\tpass;\n}'),
 		('if', {'condition': 'value == 1', 'statements': ['pass;'], 'else_ifs': [], 'else_clause': '} else {\n\tpass;'}, 'if (value == 1) {\n\tpass;\n} else {\n\tpass;\n}'),
@@ -1487,20 +1487,20 @@ class TestRenderer(TestCase):
 	def test_render_if_elif_else(self, spec: str, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender(f'flow/if/{spec}', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'module_path': 'module.path.to', 'import_dir': '', 'replace_dir': ''}, '// #include "module/path/to.h"'),
 		({'module_path': 'module.path.to', 'import_dir': 'module/path/', 'replace_dir': 'path/'}, '#include "path/to.h"'),
 	])
 	def test_render_import(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('statement/import', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'import_path': '#include <functional>'}, '#include <functional>'),
 	])
 	def test_render_import_i18n(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('statement/import_i18n', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('class', {'var_type': 'int*'}, 'int*'),
 		('class', {'var_type': 'int'}, 'int'),
 		('cvar', {'receiver': 'p_arr', 'keys': ['0']}, '(*(p_arr))[0]'),
@@ -1514,7 +1514,7 @@ class TestRenderer(TestCase):
 	def test_render_indexer(self, spec: str, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender(f'indexer/{spec}', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'params': {}, 'expression': '1', 'return_type': 'int', 'binds': []}, '[]() -> int { return 1; }'),
 		({'params': {'a': 'int'}, 'expression': '', 'return_type': 'void', 'binds': []}, '[](int a) -> void {}'),
 		({'params': {'a': 'int', 's': 'std::string'}, 'expression': 'this->ok()', 'return_type': 'void', 'binds': ['this']}, '[this](int a, const std::string& s) mutable -> void { this->ok(); }'),
@@ -1522,7 +1522,7 @@ class TestRenderer(TestCase):
 	def test_render_lambda(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('lambda/default', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'type_name': 'std::vector', 'value_type': 'int', 'annotations': []}, 'std::vector<int>'),
 		({'type_name': 'std::vector', 'value_type': 'int', 'annotations': ['Embed::immutable']}, 'const std::vector<int>&'),
 		({'type_name': 'std::vector', 'value_type': 'int', 'annotations': ['Embed::reference']}, 'std::vector<int>&'),
@@ -1530,7 +1530,7 @@ class TestRenderer(TestCase):
 	def test_render_list_type(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender(f'type/list_type', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('dict', {'items': []}, '{}'),
 		('dict', {'items': ['{hoge, 1}','{fuga, 2}']}, '{\n\t{hoge, 1},\n\t{fuga, 2},\n}'),
 		('falsy', {}, 'false'),
@@ -1548,19 +1548,19 @@ class TestRenderer(TestCase):
 	def test_render_literal(self, spec: str, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender(f'literal/{spec}', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'type_name': 'int'}, 'int'),
 	])
 	def test_render_literal_type(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('type/literal_type', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'type_name': 'dict', 'key_type': 'std::string', 'value_type': 'int'}, 'std::map<std::string, int>'),
 	])
 	def test_render_literal_dict_type(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('type/literal_dict_type', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		# 明示変換系
 		({'var_type': 'int', 'symbol': 'n', 'default_value': '', 'annotations': []}, 'int n'),
 		({'var_type': 'int', 'symbol': 'n', 'default_value': '', 'annotations': ['Embed::mutable']}, 'int n'),
@@ -1586,7 +1586,7 @@ class TestRenderer(TestCase):
 	def test_render_parameter(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('element/parameter', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'receiver': 'raw', 'move': 'ToAddress'}, '(&(raw))'),
 		({'receiver': 'addr', 'move': 'ToActual'}, '(*(addr))'),
 		({'receiver': 'sp', 'move': 'UnpackSmart'}, '(sp).get()'),
@@ -1597,7 +1597,7 @@ class TestRenderer(TestCase):
 	def test_render_relay_cvar_to(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('relay/cvar_to', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'receiver': 'a', 'operator': 'Raw', 'prop': 'b', 'is_statement': True, 'is_property': False}, 'a.b;'),
 		({'receiver': 'a', 'operator': 'Raw', 'prop': 'b', 'is_statement': False, 'is_property': True}, 'a.b()'),
 		({'receiver': 'a', 'operator': 'Address', 'prop': 'b', 'is_statement': False, 'is_property': False}, 'a->b'),
@@ -1607,7 +1607,7 @@ class TestRenderer(TestCase):
 	def test_render_relay_default(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('relay/default', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		# XXX `std::string`にならないのは不統一な印象を受ける
 		({'prop': '__name__', 'var_type': 'str', 'literal': 'A'}, '"A"'),
 		({'prop': '__module_path__', 'var_type': 'str', 'literal': 'module.path.to.A'}, '"module.path.to.A"'),
@@ -1619,7 +1619,7 @@ class TestRenderer(TestCase):
 	def test_render_relay_literalize(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('relay/literalize', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'return_value': '(1 + 2)', 'return_self': False}, 'return (1 + 2);'),
 		({'return_value': '', 'return_self': False}, 'return;'),
 		({'return_value': 'this', 'return_self': False}, 'return this;'),
@@ -1628,7 +1628,7 @@ class TestRenderer(TestCase):
 	def test_render_return(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('statement/return', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('break', {}, 'break;'),
 		('comment', {'text': ' hoge'}, '// hoge'),
 		('continue', {}, 'continue;'),
@@ -1637,20 +1637,20 @@ class TestRenderer(TestCase):
 	def test_render_statement_simple(self, spec: str, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender(f'statement/{spec}', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'symbol': 'T', 'is_declare': False}, 'T'),
 		({'symbol': 'T', 'is_declare': True}, '// template<typename T>'),
 	])
 	def test_render_template_class(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('class/template_class', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({}, 'this'),
 	])
 	def test_render_this_ref(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('reference/this_ref', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'throws': 'e', 'via': '', 'formatters': []}, 'throw e;'),
 		({'calls': 'std::exception', 'via': '', 'arguments': [], 'format': '', 'formatters': []}, 'throw std::exception();'),
 		({'calls': 'std::exception', 'via': '', 'arguments': ['this->n'], 'format': '"n: {n}"', 'formatters': [{'label': 'n', 'tag': '%d', 'var_type': 'int', 'is_literal': True}]}, 'throw std::exception(std::format("n: %d", this->n));'),
@@ -1658,21 +1658,21 @@ class TestRenderer(TestCase):
 	def test_render_throw(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('statement/throw', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'statements': ['pass;'], 'catches': []}, 'try {\n\tpass;\n}'),
 		({'statements': ['pass;'], 'catches': ['} catch (std::exception e) {\n\tthrow e;']}, 'try {\n\tpass;\n} catch (std::exception e) {\n\tthrow e;\n}'),
 	])
 	def test_render_try(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('flow/try', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'symbol': 'var'}, 'var'),
 		({'symbol': 'var', 'class_symbol': 'A'}, 'A'),
 	])
 	def test_render_var(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('reference/var', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'receiver': 'A', 'type_name': 'B', 'annotations': []}, 'A::B'),
 		({'receiver': 'A', 'type_name': 'B', 'annotations': ['Embed::immutable']}, 'const A::B&'),
 		({'receiver': 'A', 'type_name': 'B', 'annotations': ['Embed::reference']}, 'A::B&'),
@@ -1680,7 +1680,7 @@ class TestRenderer(TestCase):
 	def test_render_relay_of_type(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender(f'type/relay_of_type', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('var_of_type', {'type_name': 'int', 'annotations': []}, 'int'),
 		('var_of_type', {'type_name': 'std::string', 'annotations': []}, 'std::string'),
 		('var_of_type', {'type_name': 'std::string', 'annotations': ['Embed::immutable']}, 'const std::string&'),
@@ -1694,19 +1694,19 @@ class TestRenderer(TestCase):
 	def test_render_var_of_type(self, spec: str, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender(f'type/{spec}', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'statements': [], 'entries': []}, 'Not supported for \'with\''),
 	])
 	def test_render_with(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('flow/with', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'enter': '', 'symbol': ''}, 'Not supported for \'with_entry\''),
 	])
 	def test_render_with_entry(self, vars: dict[str, Any], expected: str) -> None:
 		self.assertRender('flow/with_entry', vars, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		({'yield_value': 'entry'}, 'return entry;'),
 	])
 	def test_render_yield(self, vars: dict[str, Any], expected: str) -> None:

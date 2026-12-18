@@ -89,7 +89,7 @@ class Fixture:
 
 
 class TestNodes(TestCase):
-	@data_provider([
+	@data_provider(lambda: [
 		('root', True),
 		('root.tree_a', True),
 		('root.tree_a.__empty__', True),
@@ -108,7 +108,7 @@ class TestNodes(TestCase):
 		nodes = Fixture.nodes()
 		self.assertEqual(nodes.exists(path), expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('root', Root),
 		('root.tree_a', TreeA),
 		('root.tree_a.__empty__', Empty),
@@ -126,7 +126,7 @@ class TestNodes(TestCase):
 		node = nodes.by(path)
 		self.assertEqual(type(node), expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('root.tree_a', Root),
 		('root.tree_a.__empty__', TreeA),
 		('root.tree_a.token_a[1]', TreeA),
@@ -143,7 +143,7 @@ class TestNodes(TestCase):
 		node = nodes.parent(via)
 		self.assertEqual(type(node), expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('root.tree_a', 'root', Root),
 		('root.tree_a.__empty__', 'tree_a', TreeA),
 		('root.tree_a.token_a[1]', 'tree_a', TreeA),
@@ -160,7 +160,7 @@ class TestNodes(TestCase):
 		node = nodes.ancestor(via, tag)
 		self.assertEqual(type(node), expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('root.tree_a', [TreeA, Terminal, TreeC]),
 		('root.tree_a.__empty__', [Empty, TokenA, TreeB, TreeB, TokenA, TokenC]),
 		('root.tree_a.token_a[1]', [Empty, TokenA, TreeB, TreeB, TokenA, TokenC]),
@@ -174,7 +174,7 @@ class TestNodes(TestCase):
 		in_nodes = nodes.siblings(via)
 		self.assertEqual([type(node) for node in in_nodes], expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('root', [TreeA, Terminal, TreeC]),
 		('root.tree_a', [Empty, TokenA, TreeB, TreeB, TokenA, TokenC]),
 		('root.tree_a.__empty__', []),
@@ -189,7 +189,7 @@ class TestNodes(TestCase):
 		in_nodes = nodes.children(via)
 		self.assertEqual([type(node) for node in in_nodes], expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('root', [TreeA, Terminal, TreeC]),
 		('root.tree_a', [Empty, TokenA, TreeB, TreeB, TokenA, TokenC]),
 		('root.tree_a.tree_b[3]', [TokenB]),
@@ -201,7 +201,7 @@ class TestNodes(TestCase):
 		in_nodes = nodes.expand(via)
 		self.assertEqual([type(node) for node in in_nodes], expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('root.__empty__', Errors.NodeNotFound),
 	])
 	def test_expand_error(self, via: str, expected: type[Exception]) -> None:
@@ -209,7 +209,7 @@ class TestNodes(TestCase):
 		with self.assertRaises(expected):
 			nodes.expand(via)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('root.tree_a', ['a.a', 'a.b.b', 'a.a', 'a.c']),
 		('root.tree_a.token_a[1]', ['a.a']),
 		('root.tree_a.tree_b[3].token_b', ['a.b.b']),

@@ -49,7 +49,7 @@ class TestPy2CppEdge(TestCase):
 	})
 
 	@profiler(on=profiler_on)
-	@data_provider([
+	@data_provider(lambda: [
 		('run', 'function_def_raw.block.assign[0]', defs.MoveAssign, 'A::B b{};'),
 		('run', 'function_def_raw.block.assign[1]', defs.MoveAssign, 'int bv = b.v();'),
 		('run', 'function_def_raw.block.assign[2]', defs.MoveAssign, 'int bv2 = A::B().v();'),

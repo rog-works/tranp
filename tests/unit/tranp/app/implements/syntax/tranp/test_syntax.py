@@ -10,7 +10,7 @@ from tranp.data.syntax.py_rules import py_rules
 
 
 class TestSyntaxParser(TestCase):
-	@data_provider([
+	@data_provider(lambda: [
 		(
 			'a.b().c + -1 == d("\\"a\\"" in b).e[0]',
 			'python',
@@ -162,7 +162,7 @@ class TestSyntaxParser(TestCase):
 			print(f'AST unmatch. actual: {actual.pretty()}')
 			raise
 
-	@data_provider([
+	@data_provider(lambda: [
 		(
 			'a',
 			'tranp/data/syntax/py_gram.lark',
@@ -191,7 +191,7 @@ class TestSyntaxParser(TestCase):
 
 
 class TestErrorCollector(TestCase):
-	@data_provider([
+	@data_provider(lambda: [
 		# XXX 末尾に空行があり、0ステップ(=EOF)でエラーになると表示が不自然になる
 		(
 			'\n'.join([

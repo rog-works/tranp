@@ -61,7 +61,7 @@ def func(n: int = 0, fn: 'int' = 0, an: Annotated[int, 'meta'] = 0, afn: Annotat
 
 
 class TestScalarTypehint(TestCase):
-	@data_provider([
+	@data_provider(lambda: [
 		(int, {'raw': int, 'origin': int}),
 		(list, {'raw': list, 'origin': list}),
 		(list[int], {'raw': list[int], 'origin': list}),
@@ -83,7 +83,7 @@ class TestScalarTypehint(TestCase):
 		self.assertEqual(hint.raw, expected['raw'])
 		self.assertEqual(hint.origin, expected['origin'])
 
-	@data_provider([
+	@data_provider(lambda: [
 		(int, {'null': False, 'generic': False, 'union': False, 'nullable': False, 'enum': False}),
 		(list, {'null': False, 'generic': True, 'union': False, 'nullable': False, 'enum': False}),
 		(list[int], {'null': False, 'generic': True, 'union': False, 'nullable': False, 'enum': False}),
@@ -108,7 +108,7 @@ class TestScalarTypehint(TestCase):
 		self.assertEqual(hint.is_nullable, expected['nullable'])
 		self.assertEqual(hint.is_enum, expected['enum'])
 
-	@data_provider([
+	@data_provider(lambda: [
 		(int, []),
 		(list, []),
 		(list[int], [int]),
@@ -127,7 +127,7 @@ class TestScalarTypehint(TestCase):
 	def test_sub_types(self, origin: type, expected: list[type]) -> None:
 		self.assertEqual([cast(ScalarTypehint, hint).origin for hint in ScalarTypehint(origin).sub_types], expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		(Values, [Values.A]),
 	])
 	def test_enum_members(self, origin: EnumType, expected: list[Enum]) -> None:
@@ -135,15 +135,15 @@ class TestScalarTypehint(TestCase):
 
 
 class TestFunctionTypehint(TestCase):
-	_sub: ClassVar[Sub] = Sub()
+	_sub: ClassVar = Sub()
 
-	@data_provider([
+	@data_provider(lambda: [
 		(Sub.__init__, {'origin': FunctionType, 'raw': Sub.__init__, 'func': Sub.__init__}),
 		(Sub.cls_method, {'origin': MethodType, 'raw': Sub.cls_method, 'func': Sub.cls_method}),
 		(Sub.self_method, {'origin': FunctionType, 'raw': Sub.self_method, 'func': Sub.self_method}),
 		(Sub.prop, {'origin': property, 'raw': Sub.prop, 'func': getattr(Sub.prop, 'fget')}),
-		(_sub.cls_method, {'origin': MethodType, 'raw': _sub.cls_method, 'func': _sub.cls_method}),
-		(_sub.self_method, {'origin': MethodType, 'raw': _sub.self_method, 'func': _sub.self_method}),
+		(TestFunctionTypehint._sub.cls_method, {'origin': MethodType, 'raw': TestFunctionTypehint._sub.cls_method, 'func': TestFunctionTypehint._sub.cls_method}),
+		(TestFunctionTypehint._sub.self_method, {'origin': MethodType, 'raw': TestFunctionTypehint._sub.self_method, 'func': TestFunctionTypehint._sub.self_method}),
 		(func, {'origin': FunctionType, 'raw': func, 'func': func}),
 	])
 	def test_origins(self, origin: Callable, expected: dict[str, Any]) -> None:
@@ -152,26 +152,26 @@ class TestFunctionTypehint(TestCase):
 		self.assertEqual(hint.raw, expected['raw'])
 		self.assertEqual(hint.func, expected['func'])
 
-	@data_provider([
+	@data_provider(lambda: [
 		(Sub.__init__, FuncClasses.Function),  # XXX タイプから取得した場合、メソッドであるか否かを判別できない ※Pythonの仕様
 		(Sub.cls_method, FuncClasses.ClassMethod),
 		(Sub.self_method, FuncClasses.Function),  # XXX タイプから取得した場合、メソッドであるか否かを判別できない ※Pythonの仕様
 		(Sub.prop, FuncClasses.Method),
-		(_sub.cls_method, FuncClasses.ClassMethod),
-		(_sub.self_method, FuncClasses.Method),
+		(TestFunctionTypehint._sub.cls_method, FuncClasses.ClassMethod),
+		(TestFunctionTypehint._sub.self_method, FuncClasses.Method),
 		(func, FuncClasses.Function),
 	])
 	def test_func_class(self, origin: Callable, expected: FuncClasses) -> None:
 		hint = FunctionTypehint(origin)
 		self.assertEqual(hint.func_class, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		(Sub.__init__, {'params': {}, 'returns': None}),
 		(Sub.cls_method, {'params': {'n': int}, 'returns': str}),
 		(Sub.self_method, {'params': {'l': list, 'd': dict}, 'returns': tuple}),
 		(Sub.prop, {'params': {}, 'returns': int}),
-		(_sub.cls_method, {'params': {'n': int}, 'returns': str}),
-		(_sub.self_method, {'params': {'l': list, 'd': dict}, 'returns': tuple}),
+		(TestFunctionTypehint._sub.cls_method, {'params': {'n': int}, 'returns': str}),
+		(TestFunctionTypehint._sub.self_method, {'params': {'l': list, 'd': dict}, 'returns': tuple}),
 		(func, {'params': {'n': int, 'fn': int, 'an': int, 'afn': int}, 'returns': str}),
 	])
 	def test_signature(self, origin: Callable, expected: dict[str, Any]) -> None:
@@ -179,12 +179,12 @@ class TestFunctionTypehint(TestCase):
 		self.assertEqual({key: param.origin for key, param in hint.params.items()}, expected['params'])
 		self.assertEqual(hint.returns.origin, expected['returns'])
 
-	@data_provider([
+	@data_provider(lambda: [
 		(Sub.cls_method, {}),
 		(Sub.self_method, {'d': {}}),
 		(Sub.prop, {}),
-		(_sub.cls_method, {}),
-		(_sub.self_method, {'d': {}}),
+		(TestFunctionTypehint._sub.cls_method, {}),
+		(TestFunctionTypehint._sub.self_method, {'d': {}}),
 		(func, {'n': 0, 'fn': 0, 'an': 0, 'afn': 0}),
 		(ClassTypehint(Sub).methods()[Sub.cls_method.__name__].raw, {})
 	])
@@ -194,7 +194,7 @@ class TestFunctionTypehint(TestCase):
 
 
 class TestClassTypehint(TestCase):
-	@data_provider([
+	@data_provider(lambda: [
 		(Sub, {'origin': Sub, 'raw': Sub}),
 		(Gen[str], {'origin': Gen, 'raw': Gen[str]}),
 	])
@@ -203,7 +203,7 @@ class TestClassTypehint(TestCase):
 		self.assertEqual(hint.origin, expected['origin'])
 		self.assertEqual(hint.raw, expected['raw'])
 
-	@data_provider([
+	@data_provider(lambda: [
 		(Sub, [Base]),
 		(Gen[str], [Generic]),
 		(Annos, [object]),  # XXX objectの継承の明示が必要かどうかは要検討
@@ -214,7 +214,7 @@ class TestClassTypehint(TestCase):
 		self.assertEqual([inherit.origin for inherit in inhertis], expected)
 		self.assertEqual([inherit.raw for inherit in inhertis], expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		(Sub, {'is_generic': False, 'sub_types': []}),
 		(Gen[str], {'is_generic': True, 'sub_types': [str]}),
 	])
@@ -223,7 +223,7 @@ class TestClassTypehint(TestCase):
 		self.assertEqual(hint.is_generic, expected['is_generic'])
 		self.assertEqual([sub_type.origin for sub_type in hint.sub_types], expected['sub_types'])
 
-	@data_provider([
+	@data_provider(lambda: [
 		(Sub, Sub.__init__),
 		(Gen[str], Gen[str].__init__),
 	])
@@ -231,7 +231,7 @@ class TestClassTypehint(TestCase):
 		hint = ClassTypehint(origin)
 		self.assertEqual(hint.constructor.raw, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		(Sub, {'inherit': True, 'private': False}, {'cn': (int, None), 'cl': (list, None)}),
 		(Sub, {'inherit': False, 'private': False}, {'cl': (list, None)}),
 		(Gen[str], {'inherit': True, 'private': False}, {}),
@@ -242,7 +242,7 @@ class TestClassTypehint(TestCase):
 		vars = hint.class_vars(with_inherit=flags['inherit'], with_private=flags['private'])
 		self.assertEqual({key: (var.origin, var.meta(str)) for key, var in vars.items()}, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		(Sub, {'inherit': True, 'private': False}, {'an': (int, ('meta',)), 'd': (dict, None), 't': (tuple, None), 'obj': (Base, None), 'p': (UnionType, None)}),
 		(Sub, {'inherit': False, 'private': False}, {'t': (tuple, None), 'obj': (Base, None), 'p': (UnionType, None)}),
 		(Gen[str], {'inherit': True, 'private': False}, {}),
@@ -254,7 +254,7 @@ class TestClassTypehint(TestCase):
 		actual = {key: (var.origin, var.meta(str)) for key, var in vars.items()}
 		self.assertEqual(actual, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		(Sub, {'inherit': True, 'private': False, 'special': False}, [Sub.cls_method.__name__, Sub.self_method.__name__, 'prop']),
 		(Sub, {'inherit': True, 'private': False, 'special': True}, [Sub.__init__.__name__, Sub.cls_method.__name__, Sub.self_method.__name__, 'prop']),
 		(Gen[str], {'inherit': True, 'private': False, 'special': False}, []),
@@ -267,7 +267,7 @@ class TestClassTypehint(TestCase):
 
 
 class TestTypehints(TestCase):
-	@data_provider([
+	@data_provider(lambda: [
 		(int, {'type': ScalarTypehint, 'meta': None}),
 		(str, {'type': ScalarTypehint, 'meta': None}),
 		(float, {'type': ScalarTypehint, 'meta': None}),
@@ -294,7 +294,7 @@ class TestTypehints(TestCase):
 		self.assertEqual(type(hint), expected['type'])
 		self.assertEqual(hint.meta(str), expected['meta'])
 
-	@data_provider([
+	@data_provider(lambda: [
 		(Sub, {
 			'type': {'class_vars': {'cn': ScalarTypehint, 'cl': ScalarTypehint}, 'self_vars': {'an': ScalarTypehint, 'd': ScalarTypehint, 't': ScalarTypehint, 'obj': ClassTypehint, 'p': ScalarTypehint}},
 			'meta': {'class_vars': {'cn': None, 'cl': None}, 'self_vars': {'an': ('meta',), 'd': None, 't': None, 'obj': None, 'p': None}},

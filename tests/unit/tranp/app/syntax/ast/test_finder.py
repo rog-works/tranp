@@ -33,7 +33,7 @@ class Fixture:
 
 
 class TestASTFinder(TestCase):
-	@data_provider([
+	@data_provider(lambda: [
 		('root', True),
 		('root.tree_a', True),
 		('root.tree_a.__empty__', True),
@@ -51,7 +51,7 @@ class TestASTFinder(TestCase):
 		finder = Fixture.finder()
 		self.assertEqual(finder.exists(tree, path), expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('root', 'root'),
 		('root.tree_a', 'tree_a'),
 		('root.tree_a.__empty__', '__empty__'),
@@ -67,7 +67,7 @@ class TestASTFinder(TestCase):
 		finder = Fixture.finder()
 		self.assertEqual(finder.pluck(tree, path).name, expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('root', r'.+\.token_b', ['root.tree_a.tree_b[3].token_b']),
 		('root', r'.+\.tree_b\[2\]\.[^.]+', []),
 		('root', r'.+\.tree_b\[3\]\.[^.]+', ['root.tree_a.tree_b[3].token_b']),
@@ -81,7 +81,7 @@ class TestASTFinder(TestCase):
 		entries = finder.find(tree, via, tester)
 		self.assertEqual(list(entries.keys()), expected)
 
-	@data_provider([
+	@data_provider(lambda: [
 		('root.tree_a', -1, [
 			'root.tree_a',
 			'root.tree_a.__empty__',

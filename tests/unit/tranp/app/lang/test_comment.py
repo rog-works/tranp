@@ -6,7 +6,7 @@ from tranp.app.test.helper import data_provider
 
 
 class TestComment(TestCase):
-	@data_provider([
+	@data_provider(lambda: [
 		(
 			"""Description
 

@@ -12,7 +12,7 @@ class A:
 
 
 class TestDefer(TestCase):
-	@data_provider([
+	@data_provider(lambda: [
 		(lambda: A(), {'class': A, 'invoke': (A.func.__name__, 1), 'eq': False, 'ne': True}),
 	])
 	def test_usage(self, factory: Callable[[], Any], expected: dict[str, Any]) -> None:

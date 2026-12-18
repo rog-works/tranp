@@ -5,7 +5,7 @@ from tranp.app.test.helper import data_provider
 
 
 class TestDigit(TestCase):
-	@data_provider([
+	@data_provider(lambda: [
 		(uint64(1), '==', 1, True),
 		(uint64(1), '!=', 1, False),
 		(uint64(1), '<', 2, True),
@@ -62,7 +62,7 @@ class TestDigit(TestCase):
 
 
 class TestDouble(TestCase):
-	@data_provider([
+	@data_provider(lambda: [
 		(double(1.0), '==', 1.0, True),
 		(double(1.0), '!=', 1.0, False),
 		(double(1.0), '<', 2.0, True),

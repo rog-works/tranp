@@ -5,11 +5,11 @@ from collections.abc import Callable
 __TRANPTESTINDEX = int(os.environ.get('TRANPTESTINDEX', -1))
 
 
-def data_provider(args_list: list[tuple], test_target_at: int = -1) -> Callable:
+def data_provider(args_factory: Callable[[], list[tuple]], test_target_at: int = -1) -> Callable:
 	"""テストメソッドにデータを注入するデコレーター
 
 	Args:
-		args_list: 注入する引数リスト
+		args_factory: 引数ファクトリー
 		test_target_at: 実行対象インデックス (default = -1)
 	Returns:
 		デコレーター
@@ -19,7 +19,7 @@ def data_provider(args_list: list[tuple], test_target_at: int = -1) -> Callable:
 	def decorator(test_func: Callable):
 		@functools.wraps(test_func)
 		def wrapper(self, *_):
-			for index, provide_args in enumerate(args_list):
+			for index, provide_args in enumerate(args_factory()):
 				if __TRANPTESTINDEX != -1 and __TRANPTESTINDEX != index:
 					continue
 				elif test_target_at != -1 and test_target_at != index:
